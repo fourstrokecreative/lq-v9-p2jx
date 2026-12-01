@@ -40,27 +40,43 @@
 
   /* ---------- menu ---------- */
   var mb = $(".menu-btn"), nav = $("#site-nav"), hdr = $(".hdr");
+  var chrome = $(".chrome") || hdr;
+  function menuIsOpen() { return mb && mb.getAttribute("aria-expanded") === "true"; }
+  function setMenu(open) {
+    if (!mb || !nav) return;
+    mb.setAttribute("aria-expanded", String(open));
+    nav.classList.toggle("is-open", open);
+    html.classList.toggle("is-menu", open);
+    if (chrome) {
+      chrome.classList.toggle("is-menu", open);
+      if (open) chrome.classList.remove("is-hidden");
+    }
+    document.body.style.overflow = open ? "hidden" : "";
+    if (window.__lenis) open ? window.__lenis.stop() : window.__lenis.start();
+  }
   if (mb && nav) {
-    mb.addEventListener("click", function () {
-      var open = mb.getAttribute("aria-expanded") !== "true";
-      mb.setAttribute("aria-expanded", String(open));
-      nav.classList.toggle("is-open", open);
-      document.body.style.overflow = open ? "hidden" : "";
-      if (window.__lenis) open ? window.__lenis.stop() : window.__lenis.start();
+    mb.addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      setMenu(!menuIsOpen());
     });
-    nav.addEventListener("click", function (e) { if (e.target.closest("a") && mb.getAttribute("aria-expanded") === "true") mb.click(); });
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && mb.getAttribute("aria-expanded") === "true") { mb.click(); mb.focus(); } });
+    nav.addEventListener("click", function (e) { if (e.target.closest("a") && menuIsOpen()) setMenu(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && menuIsOpen()) { setMenu(false); mb.focus(); } });
   }
 
   /* ---------- header state ---------- */
   var lastY = 0;
   function onScrollHdr() {
     var y = window.scrollY;
-    if (!hdr) return;
-    hdr.classList.toggle("is-solid", y > 40);
-    var menuOpen = mb && mb.getAttribute("aria-expanded") === "true";
-    hdr.classList.toggle("is-hidden", !menuOpen && y > 500 && y > lastY + 2 && !hdr.contains(document.activeElement));
-    if (y < lastY - 2) hdr.classList.remove("is-hidden");
+    if (!chrome) return;
+    if (menuIsOpen()) {
+      chrome.classList.remove("is-hidden");
+      lastY = y;
+      return;
+    }
+    chrome.classList.toggle("is-solid", y > 40);
+    chrome.classList.toggle("is-hidden", y > 500 && y > lastY + 2 && !(chrome.contains && chrome.contains(document.activeElement)));
+    if (y < lastY - 2) chrome.classList.remove("is-hidden");
     lastY = y;
   }
   window.addEventListener("scroll", onScrollHdr, { passive: true }); onScrollHdr();
