@@ -53,22 +53,25 @@
 <main id="main">
 <section class="hero" data-hero aria-labelledby="hero-h">
   <div class="hero__pin">
-    <div class="hero__gl" data-hero-gl>
+    <div class="hero__gl" data-hero-gl
+         data-src-a="assets/img/gl/heading.webp"
+         data-depth-a="assets/img/gl/heading-depth.webp"
+         data-src-b="assets/img/gl/knock.webp"
+         data-depth-b="assets/img/gl/knock-depth.webp">
       <canvas class="hero__canvas" aria-hidden="true"></canvas>
       <div class="hero__fallback" data-hero-fallback>
-        <img class="hero__day" src="assets/img/photo/hero-day-2000.webp" srcset="assets/img/photo/hero-day-800.webp 800w, assets/img/photo/hero-day-1200.webp 1200w, assets/img/photo/hero-day-2000.webp 2000w" sizes="100vw" width="2000" height="1333" alt="Two tradespeople in hi-vis vests and hard hats working on steel reinforcing, in a Pit Green grade" fetchpriority="high">
-        <img class="hero__night" src="assets/img/photo/hero-night-1200.webp" srcset="assets/img/photo/hero-night-800.webp 800w, assets/img/photo/hero-night-1200.webp 1200w, assets/img/photo/hero-night-2000.webp 2000w" sizes="100vw" width="2000" height="1333" alt="" loading="lazy" decoding="async">
+        <img class="hero__still" src="assets/img/gl/heading-fallback.webp" width="2000" height="1983" alt="A tradesperson in a high-visibility vest standing in an underground mine heading. Stock photograph, to be swapped for Seb's own." fetchpriority="high" decoding="async">
       </div>
     </div>
     <div class="hero__type">
       <p class="lbl hero__lbl">TRADE LABOUR · UNDERGROUND COAL · MUDGEE + CENTRAL COAST</p>
-      <h1 class="hero__h1" id="hero-h"><span class="hero__h1a" data-lines>Mining trade labour for underground coal.</span><span class="hero__h1b">Good people. Quality work.</span></h1>
+      <h1 class="hero__h1" id="hero-h"><span class="hero__h1a"><span class="hero__l1">Mining trade labour</span><span class="hero__l2">for underground coal.</span></span><span class="hero__h1b"><span>Good people.</span><span>Quality work.</span></span></h1>
     </div>
     <div class="hero__knock" aria-hidden="true"><span class="hero__knock-a">Knock-off.</span><span class="hl__b">Good people. Quality work.</span></div>
     <div class="hero__hud">
       <span class="hud__clock"><b data-shift>PRE-START</b> <span data-clock>05:42</span></span>
-      <span class="hud__note" data-hero-note>Move around. Scroll to knock-off.</span>
-      <span class="hud__cue"><i></i><span data-cue>Scroll the decline</span></span>
+      <span class="hud__note" data-hero-note>Move the lamp. Scroll to knock-off.</span>
+      <span class="hud__cue"><i></i><span data-cue>Scroll to knock-off</span></span>
     </div>
   </div>
 </section>
@@ -146,17 +149,6 @@
     <div class="fig fig--word"><span class="fig__n">Reputation</span><span class="fig__l">Built on reputation. Not advertising.</span></div>
   </div>
   <span class="band__haz band__haz--b" aria-hidden="true"></span>
-</section>
-
-<section class="glbeat" data-gl-accent aria-label="A live 3D open cut">
-  <div class="glbeat__pin">
-    <div class="glbeat__gl">
-      <canvas class="glbeat__canvas" aria-hidden="true"></canvas>
-      <div class="glbeat__fallback"><img class="" src="assets/img/photo/pit-aerial-1800.webp" srcset="assets/img/photo/pit-aerial-900.webp 900w, assets/img/photo/pit-aerial-1800.webp 1800w" sizes="100vw" width="1800" height="1350" alt="Aerial view of an open-cut mine" loading="lazy" decoding="async"></div>
-    </div>
-    <p class="glbeat__kicker">On the job</p>
-    <p class="glbeat__line">Good people. Quality work.</p>
-  </div>
 </section>
 
 <section class="paths" aria-label="Two ways in">

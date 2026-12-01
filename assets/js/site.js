@@ -178,7 +178,14 @@
     lenis = new Lenis({ lerp: 0.11, smoothWheel: true });
     window.__lenis = lenis;
     lenis.on("scroll", ScrollTrigger.update);
-    gsap.ticker.add(function (t) { lenis.raf(t * 1000); });
+    var lenisIdle = 0;
+    gsap.ticker.add(function (t) {
+      var v = 0;
+      try { v = Math.abs(lenis.velocity); } catch (e) { v = 1; }
+      if (v < 0.04) { lenisIdle++; if (lenisIdle > 24) return; }
+      else lenisIdle = 0;
+      lenis.raf(t * 1000);
+    });
     gsap.ticker.lagSmoothing(0);
     $$('a[href^="#"]').forEach(function (a) {
       a.addEventListener("click", function (e) {
@@ -397,11 +404,12 @@
     if (!slot) return;
     import("./hero-gl.js").then(function (mod) {
       heroGL = mod.mount(slot, {
-        onReady: function (info) {
+        onReady: function () {
           hero.classList.add("is-gl");
           var note = $("[data-hero-note]", hero);
-          if (note) note.textContent = "A live 3D heading. Move around, then scroll to knock-off.";
-        }
+          if (note) note.textContent = "A live cap-lamp. Move it, then scroll to knock-off.";
+        },
+        onError: function () { hero.classList.add("is-fallback"); }
       });
     }).catch(function () {
       hero.classList.add("is-fallback");
@@ -421,13 +429,21 @@
       var lbl = p < 0.28 ? "PRE-START" : p < 0.55 ? "DAY SHIFT" : p < 0.8 ? "DUSK" : "KNOCK-OFF";
       if (shift && shift.textContent !== lbl) shift.textContent = lbl;
       var cue = $("[data-cue]", hero);
-      if (cue) cue.textContent = p < 0.8 ? "Scroll the decline" : "Knock-off";
+      if (cue) cue.textContent = p < 0.8 ? "Scroll to knock-off" : "Knock-off";
       if (heroGL && heroGL.setProgress) heroGL.setProgress(p);
     });
     if (canWebGL()) {
       var kick = function () { bootHeroGL(); };
-      if ("requestIdleCallback" in window) requestIdleCallback(kick, { timeout: 600 });
-      else setTimeout(kick, 120);
+      /* After first paint, then idle, so LCP is the still + type, not Three.js. */
+      var afterPaint = function (fn) {
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            if ("requestIdleCallback" in window) requestIdleCallback(fn, { timeout: 1400 });
+            else setTimeout(fn, 280);
+          });
+        });
+      };
+      afterPaint(kick);
     } else {
       hero.classList.add("is-fallback");
     }
@@ -451,27 +467,6 @@
     });
   }
 
-
-  /* Accent WebGL pit (home), mid/high only, boots when in view */
-  var accentSlot = $("[data-gl-accent]");
-  if (accentSlot && canWebGL() && !reduce) {
-    var accentGL = null;
-    var accentBooted = false;
-    var accIo = new IntersectionObserver(function (ents) {
-      if (!ents[0] || !ents[0].isIntersecting || accentBooted) return;
-      accentBooted = true;
-      accIo.disconnect();
-      import("./hero-gl.js").then(function (mod) {
-        if (!mod.mountAccent) return;
-        accentGL = mod.mountAccent(accentSlot.querySelector(".glbeat__gl") || accentSlot, {
-          onReady: function () { accentSlot.classList.add("is-gl"); }
-        });
-        if (!accentGL) return;
-        gsap.to({}, { ease: "none", scrollTrigger: { trigger: accentSlot, start: "top bottom", end: "bottom top", scrub: 0.4, onUpdate: function (self) { if (accentGL && accentGL.setProgress) accentGL.setProgress(self.progress); } } });
-      }).catch(function () {});
-    }, { rootMargin: "200px 0px" });
-    accIo.observe(accentSlot);
-  }
 
   /* ---------- inner page heroes ---------- */
   var ph = $(".phero, .thero, .nf");
