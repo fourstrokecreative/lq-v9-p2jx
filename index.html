@@ -21,7 +21,7 @@
 <link rel="apple-touch-icon" href="assets/img/favicon/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/Geist-Var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/GeistMono-Var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" as="image" type="image/webp" href="assets/img/photo/hero-day-1200.webp" imagesrcset="assets/img/photo/hero-day-800.webp 800w, assets/img/photo/hero-day-1200.webp 1200w, assets/img/photo/hero-day-2000.webp 2000w" imagesizes="100vw" fetchpriority="high">
+<link rel="preload" as="image" type="image/webp" href="assets/img/gl/heading-fallback.webp" fetchpriority="high">
 <link rel="stylesheet" href="assets/css/site.css">
 <script>document.documentElement.classList.replace("no-js","js");try{if(matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("rm");if(sessionStorage.getItem("lq-wipe"))document.documentElement.classList.add("is-arriving")}catch(e){}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "EmploymentAgency", "@id": "https://liquiid.com.au/#business", "name": "LIQUIID", "legalName": "LIQUIID PTY LTD", "description": "Specialist skilled trades labour supplier for underground coal. Mechanical and electrical tradespeople, with supervision and coordination support. Established in Mudgee, with an office on the Central Coast.", "url": "https://liquiid.com.au/", "logo": "https://liquiid.com.au/assets/img/logo-ink.svg", "image": "https://liquiid.com.au/assets/og/home.png", "telephone": "+61432268041", "email": "labour@liquiid.com.au", "foundingDate": "2017-10", "taxID": "18 621 437 527", "address": {"@type": "PostalAddress", "addressRegion": "NSW", "addressCountry": "AU"}, "areaServed": [{"@type": "City", "name": "Mudgee"}, {"@type": "AdministrativeArea", "name": "Central West NSW"}, {"@type": "AdministrativeArea", "name": "Central Coast NSW"}], "knowsAbout": ["Underground coal mining maintenance", "Mechanical and electrical trade labour", "Planned and preventative maintenance", "Longwall, development and outbye", "CHPP and open cut maintenance"], "founder": {"@type": "Person", "@id": "https://liquiid.com.au/about/#seb", "name": "Sebastian Flack", "jobTitle": "Director"}, "sameAs": []}, {"@type": "WebSite", "@id": "https://liquiid.com.au/#website", "name": "LIQUIID", "url": "https://liquiid.com.au/", "inLanguage": "en-AU", "publisher": {"@id": "https://liquiid.com.au/#business"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What does LIQUIID do?", "acceptedAnswer": {"@type": "Answer", "text": "LIQUIID is a specialist skilled trades labour supplier for underground coal. We supply mechanical and electrical tradespeople, and supervision and coordination support when a site needs it."}}, {"@type": "Question", "name": "Where is LIQUIID based?", "acceptedAnswer": {"@type": "Answer", "text": "We were established in Mudgee, with strong connections through the Central West mining industry, and our office is now on the Central Coast. We have industry experience Australia wide."}}, {"@type": "Question", "name": "How do I hire tradespeople through LIQUIID?", "acceptedAnswer": {"@type": "Answer", "text": "Tell us the role, the nature of the work, the experience you need, the roster and the timing through the business enquiry form, or call Seb on 0432 268 041."}}, {"@type": "Question", "name": "Can I register if there is no job advertised?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. We are always interested in connecting with good people, whether or not we have an immediate position. Registering is an introduction, not an application, and it does not guarantee work."}}, {"@type": "Question", "name": "What makes LIQUIID different from a big labour hire company?", "acceptedAnswer": {"@type": "Answer", "text": "Personal involvement and accountability. Seb keeps direct relationships with our people and our clients, and if there is a problem, he is accessible."}}]}]}</script>
@@ -51,7 +51,7 @@
   </nav>
 </header>
 <main id="main">
-<section class="hero" data-hero aria-labelledby="hero-h">
+<section class="hero" data-hero data-hero-journey aria-labelledby="hero-h">
   <div class="hero__pin">
     <div class="hero__gl" data-hero-gl
          data-src-a="assets/img/gl/heading.webp"
@@ -60,7 +60,7 @@
          data-depth-b="assets/img/gl/knock-depth.webp">
       <canvas class="hero__canvas" aria-hidden="true"></canvas>
       <div class="hero__fallback" data-hero-fallback>
-        <img class="hero__still" src="assets/img/gl/heading-fallback.webp" width="2000" height="1983" alt="A tradesperson in a high-visibility vest standing in an underground mine heading. Stock photograph, to be swapped for Seb's own." fetchpriority="high" decoding="async">
+        <img class="hero__still" src="assets/img/gl/heading-fallback.webp" width="2000" height="1983" alt="A tradesperson in a high-visibility vest standing in an underground mine heading." fetchpriority="high" decoding="async">
       </div>
     </div>
     <div class="hero__type">
@@ -83,7 +83,7 @@
 </section>
 
 <section class="who" id="about" aria-labelledby="who-h">
-  <figure class="who__img" data-strips><img class="" src="assets/img/photo/crew-walk-1400.webp" srcset="assets/img/photo/crew-walk-800.webp 800w, assets/img/photo/crew-walk-1400.webp 1400w" sizes="(max-width:860px) 100vw, 46vw" width="1400" height="1499" alt="Two workers in hi-vis vests and hard hats walking across a dusty site" loading="lazy" decoding="async"><figcaption>Stock photo · swap for the Mudgee crew shoot</figcaption></figure>
+  <figure class="who__img" data-strips><img class="" src="assets/img/photo/crew-walk-1400.webp" srcset="assets/img/photo/crew-walk-800.webp 800w, assets/img/photo/crew-walk-1400.webp 1400w" sizes="(max-width:860px) 100vw, 46vw" width="1400" height="1499" alt="Two workers in hi-vis vests and hard hats walking across a dusty site" loading="lazy" decoding="async"></figure>
   <div class="who__txt">
     <p class="lbl"><span class="lbl__n">01</span>WHO WE ARE</p>
     <h2 class="hl " id="who-h"><span class="hl__a" data-lines>Mining is our industry.</span><span class="hl__b">People are our business.</span></h2>
@@ -179,8 +179,7 @@
     <h2 class="hl hl--m" id="roots-h"><span class="hl__a" data-lines>Proud of where we are from.</span></h2>
     <p>LIQUIID was established in Mudgee, with strong connections through the Central West mining industry, and our office is now on the Central Coast. We have industry experience Australia wide. We believe a business should give back to the communities it is part of, so we support junior and senior sporting teams, events, fundraisers, community organisations and charities. Plenty of our people lend a hand as volunteers too.</p>
   </div>
-  <p class="credit">Stock photo, swap for a Mudgee landscape</p>
-</section>
+  </section>
 <section class="sec dust faq" aria-labelledby="faq-h">
   <div class="faq__head"><p class="lbl">FAQ</p><h2 class="hl hl--m" id="faq-h"><span class="hl__a" data-lines>Straight answers.</span></h2></div>
   <div class="faq__list"><details><summary><span class="faq__n">01</span><span>What does LIQUIID do?</span><span class="pm" aria-hidden="true"></span></summary><div class="ans"><p>LIQUIID is a specialist skilled trades labour supplier for underground coal. We supply mechanical and electrical tradespeople, and supervision and coordination support when a site needs it.</p></div></details><details><summary><span class="faq__n">02</span><span>Where is LIQUIID based?</span><span class="pm" aria-hidden="true"></span></summary><div class="ans"><p>We were established in Mudgee, with strong connections through the Central West mining industry, and our office is now on the Central Coast. We have industry experience Australia wide.</p></div></details><details><summary><span class="faq__n">03</span><span>How do I hire tradespeople through LIQUIID?</span><span class="pm" aria-hidden="true"></span></summary><div class="ans"><p>Tell us the role, the nature of the work, the experience you need, the roster and the timing through the business enquiry form, or call Seb on 0432 268 041.</p></div></details><details><summary><span class="faq__n">04</span><span>Can I register if there is no job advertised?</span><span class="pm" aria-hidden="true"></span></summary><div class="ans"><p>Yes. We are always interested in connecting with good people, whether or not we have an immediate position. Registering is an introduction, not an application, and it does not guarantee work.</p></div></details><details><summary><span class="faq__n">05</span><span>What makes LIQUIID different from a big labour hire company?</span><span class="pm" aria-hidden="true"></span></summary><div class="ans"><p>Personal involvement and accountability. Seb keeps direct relationships with our people and our clients, and if there is a problem, he is accessible.</p></div></details></div>
@@ -198,7 +197,7 @@
   <div class="tape tape--ftr" aria-hidden="true"><i></i><span class="tape__flash"></span></div>
   <div class="ftr__big" aria-hidden="true"><span>Good people.</span><span class="hl__b">Quality work.</span></div>
   <div class="ftr__grid">
-    <div class="ftr__logo"><img src="assets/img/logo-dust.svg" alt="LIQUIID, Quality Maintenance Solutions" width="300" height="224" loading="lazy"></div>
+    <div class="ftr__logo"><div class="ftr__logo-stage" data-logo-spin><span class="ftr__logo-glow" aria-hidden="true"></span><span class="ftr__logo-ring" aria-hidden="true"></span><img src="assets/img/logo-dust.svg" alt="LIQUIID, Quality Maintenance Solutions" width="300" height="224" loading="lazy"></div></div>
     <div class="ftr__det">
       <p class="lbl">Contact</p>
       <p>Sebastian Flack, Director<br><a href="tel:+61432268041">0432 268 041</a><br><a href="mailto:labour@liquiid.com.au">labour@liquiid.com.au</a><br>Established in Mudgee. Office on the Central Coast.</p>

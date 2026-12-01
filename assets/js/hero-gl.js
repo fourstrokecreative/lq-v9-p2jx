@@ -35,9 +35,9 @@ var VERT = [
 
 var FRAG = [
   "precision highp float;",
-  "uniform sampler2D tColorA, tDepthA, tColorB, tDepthB;",
+  "uniform sampler2D tColorA, tDepthA, tColorB, tDepthB, tLines;",
   "uniform vec2 uView, uTexA, uTexB, uLamp, uLook, uPanA, uPanB, uFocusA, uFocusB;",
-  "uniform float uProgress, uTime, uFill, uZoom, uMix, uAmbient, uLampSize, uLampAmt;",
+  "uniform float uProgress, uTime, uFill, uZoom, uMix, uAmbient, uLampSize, uLampAmt, uMode, uPara;",
   "uniform vec3 uLampColor;",
   "varying vec2 vUv;",
 
@@ -61,7 +61,7 @@ var FRAG = [
   "vec4 samplePlate(sampler2D tColor, sampler2D tDepth, vec2 tex, vec2 pan, vec2 look, float zoom, vec2 focus){",
   "  vec2 uv = cover(vUv, tex, uView, pan, zoom, focus);",
   "  float d0 = texture2D(tDepth, clamp(uv, 0.0, 1.0)).r;",
-  "  uv += look * 0.045 * (1.0 - d0);",
+  "  uv += look * uPara * (1.0 - d0);",
   "  uv = clamp(uv, 0.0, 1.0);",
   "  vec3 col = texture2D(tColor, uv).rgb;",
   "  float dep = texture2D(tDepth, uv).r;",
@@ -69,10 +69,8 @@ var FRAG = [
   "}",
 
   "void main(){",
-  "  vec2 focusA = vec2(0.50, 0.54);",
-  "  vec2 focusB = vec2(0.52, 0.58);",
-  "  vec4 a = samplePlate(tColorA, tDepthA, uTexA, uPanA, uLook, uZoom, focusA);",
-  "  vec4 b = samplePlate(tColorB, tDepthB, uTexB, uPanB, uLook * 0.5, mix(1.0, 1.06, uMix), focusB);",
+  "  vec4 a = samplePlate(tColorA, tDepthA, uTexA, uPanA, uLook, uZoom, uFocusA);",
+  "  vec4 b = samplePlate(tColorB, tDepthB, uTexB, uPanB, uLook * 0.5, mix(1.0, 1.06, uMix), uFocusB);",
   "  float m = smoothstep(0.0, 1.0, uMix);",
   "  vec3 alb = mix(a.rgb, b.rgb, m);",
   "  float dep = mix(a.a, b.a, m);",
@@ -98,6 +96,15 @@ var FRAG = [
   "  /* film grain, very light */",
   "  float g = fract(sin(dot(vUv * uView + uTime * 0.0, vec2(12.9898,78.233))) * 43758.5453);",
   "  lit += (g - 0.5) * 0.02;",
+
+  "  /* Blueprint / schematic line work, revealed by the lamp */",
+  "  if (uMode > 1.5 && uMode < 2.5){",
+  "    vec2 luv = cover(vUv, uTexA, uView, uPanA, uZoom, uFocusA);",
+  "    float ln = texture2D(tLines, clamp(luv, 0.0, 1.0)).r;",
+  "    float reveal = max(lamp, 0.22);",
+  "    vec3 ink = vec3(1.0, 0.82, 0.02);",
+  "    lit = lit * 0.86 + ink * ln * reveal * 1.55;",
+  "  }",
 
   "  gl_FragColor = vec4(clamp(lit, 0.0, 1.0), 1.0);",
   "}"
@@ -183,6 +190,8 @@ export function mount(slot, opts) {
   opts = opts || {};
   var canvas = slot.querySelector("canvas");
   if (!canvas) return null;
+  var modeName = (slot.getAttribute("data-gl-mode") || "journey").toLowerCase();
+  var modeId = modeName === "blueprint" ? 2 : modeName === "strata" ? 3 : modeName === "lamp" ? 1 : 0;
   var tier = tierOf();
   var prCap = tier === "low" ? 1 : tier === "mid" ? 1.25 : 1.5;
   var dustN = tier === "low" ? 70 : tier === "mid" ? 120 : 180;
@@ -225,8 +234,12 @@ export function mount(slot, opts) {
     uAmbient: { value: 0.16 },
     uLampSize: { value: 0.24 },
     uLampAmt: { value: 1 },
-    uLampColor: { value: new THREE.Color(1.0, 0.93, 0.72) }
+    uLampColor: { value: new THREE.Color(1.0, 0.93, 0.72) },
+    tLines: { value: null },
+    uMode: { value: 0 },
+    uPara: { value: modeId === 3 ? 0.09 : 0.045 }
   };
+  uniforms.uMode.value = modeId;
 
   var quad = new THREE.Mesh(
     new THREE.PlaneGeometry(2, 2),
@@ -256,16 +269,26 @@ export function mount(slot, opts) {
   function viewPan() {
     var w = slot.clientWidth || 1, h = slot.clientHeight || 1;
     var tall = w / h < 0.72;
-    /* Keep the tradesperson in the lower-right on phones, mid-right on desktop. */
-    if (tall) {
-      uniforms.uPanA.value.set(0.0, 0.04);
-      uniforms.uPanB.value.set(0.0, 0.02);
-      uniforms.uFocusA.value.set(0.52, 0.62);
+    if (modeId === 0) {
+      /* Home journey: keep the tradesperson right of the headline. */
+      if (tall) {
+        uniforms.uPanA.value.set(0.0, 0.04);
+        uniforms.uPanB.value.set(0.0, 0.02);
+        uniforms.uFocusA.value.set(0.52, 0.62);
+      } else {
+        uniforms.uPanA.value.set(0.0, -0.05);
+        uniforms.uPanB.value.set(0.0, 0.0);
+        uniforms.uFocusA.value.set(0.10, 0.50);
+      }
     } else {
-      uniforms.uPanA.value.set(0.0, -0.05);
-      uniforms.uPanB.value.set(0.0, 0.0);
-      /* Focus left of the figure so they sit to the right of the headline. */
-      uniforms.uFocusA.value.set(0.10, 0.50);
+      var fx = parseFloat(slot.getAttribute("data-focus-x"));
+      var fy = parseFloat(slot.getAttribute("data-focus-y"));
+      if (isNaN(fx)) fx = tall ? 0.52 : 0.55;
+      if (isNaN(fy)) fy = tall ? 0.58 : 0.50;
+      uniforms.uPanA.value.set(0, 0);
+      uniforms.uPanB.value.set(0, 0);
+      uniforms.uFocusA.value.set(fx, fy);
+      uniforms.uFocusB.value.set(fx, fy);
     }
   }
 
@@ -351,12 +374,42 @@ export function mount(slot, opts) {
     uniforms.uProgress.value = p;
     uniforms.uTime.value = t;
     var tallZ = (slot.clientWidth || 1) / (slot.clientHeight || 1) < 0.72;
-    uniforms.uZoom.value = (tallZ ? 1.08 : 1.50) + p * 0.12;
-    uniforms.uMix.value = smooth(Math.max(0, (p - 0.62) / 0.28));
-    uniforms.uFill.value = smooth(Math.max(0, (p - 0.55) / 0.35));
-    uniforms.uAmbient.value = 0.20 + uniforms.uFill.value * 0.18;
-    uniforms.uLampAmt.value = 1.25 * (1.0 - uniforms.uFill.value * 0.72);
-    uniforms.uLampSize.value = tall ? 0.34 : 0.26;
+    if (modeId === 0) {
+      uniforms.uZoom.value = (tallZ ? 1.08 : 1.50) + p * 0.12;
+      uniforms.uMix.value = smooth(Math.max(0, (p - 0.62) / 0.28));
+      uniforms.uFill.value = smooth(Math.max(0, (p - 0.55) / 0.35));
+      uniforms.uAmbient.value = 0.20 + uniforms.uFill.value * 0.18;
+      uniforms.uLampAmt.value = 1.25 * (1.0 - uniforms.uFill.value * 0.72);
+      uniforms.uLampSize.value = tall ? 0.34 : 0.26;
+    } else if (modeId === 2) {
+      /* blueprint: keep the plate readable, lamp traces the drawing */
+      uniforms.uZoom.value = (tallZ ? 1.04 : 1.12) + p * 0.08;
+      uniforms.uMix.value = 0;
+      uniforms.uFill.value = 0.15;
+      uniforms.uAmbient.value = 0.28;
+      uniforms.uLampAmt.value = 1.15;
+      uniforms.uLampSize.value = tall ? 0.42 : 0.34;
+    } else if (modeId === 3) {
+      /* strata: stronger parallax, gentler lamp, more of the land showing */
+      var ambS = parseFloat(slot.getAttribute("data-ambient"));
+      if (isNaN(ambS)) ambS = 0.42;
+      uniforms.uZoom.value = (tallZ ? 1.06 : 1.12) + p * 0.08;
+      uniforms.uMix.value = 0;
+      uniforms.uFill.value = 0.38;
+      uniforms.uAmbient.value = ambS;
+      uniforms.uLampAmt.value = 0.7;
+      uniforms.uLampSize.value = tall ? 0.5 : 0.4;
+    } else {
+      /* lamp, single plate */
+      var amb = parseFloat(slot.getAttribute("data-ambient"));
+      if (isNaN(amb)) amb = 0.20;
+      uniforms.uZoom.value = (tallZ ? 1.06 : 1.16);
+      uniforms.uMix.value = 0;
+      uniforms.uFill.value = 0;
+      uniforms.uAmbient.value = amb;
+      uniforms.uLampAmt.value = 1.28;
+      uniforms.uLampSize.value = tall ? 0.36 : 0.28;
+    }
     uniforms.uLampColor.value.setRGB(
       1.0,
       0.93 - uniforms.uFill.value * 0.04,
@@ -368,7 +421,7 @@ export function mount(slot, opts) {
     dust.material.uniforms.uLampSize.value = uniforms.uLampSize.value;
     dust.material.uniforms.uLampAmt.value = uniforms.uLampAmt.value * 0.95;
     dust.material.uniforms.uAmp.value = 0.9 + (1.0 - uniforms.uFill.value) * 0.3;
-    dust.visible = uniforms.uLampAmt.value > 0.12;
+    dust.visible = modeId !== 2 && uniforms.uLampAmt.value > 0.12;
 
     renderer.render(scene, camera);
   }
@@ -403,23 +456,27 @@ export function mount(slot, opts) {
   var loader = new THREE.TextureLoader();
   var srcA = slot.getAttribute("data-src-a");
   var dA = slot.getAttribute("data-depth-a");
-  var srcB = slot.getAttribute("data-src-b");
-  var dB = slot.getAttribute("data-depth-b");
-
-  Promise.all([
+  var srcB = slot.getAttribute("data-src-b") || srcA;
+  var dB = slot.getAttribute("data-depth-b") || dA;
+  var srcLines = slot.getAttribute("data-src-lines");
+  var jobs = [
     loadTex(loader, srcA, true),
     loadTex(loader, dA, false),
     loadTex(loader, srcB, true),
     loadTex(loader, dB, false)
-  ]).then(function (tex) {
+  ];
+  if (srcLines) jobs.push(loadTex(loader, srcLines, false));
+
+  Promise.all(jobs).then(function (tex) {
     uniforms.tColorA.value = tex[0];
     uniforms.tDepthA.value = tex[1];
     uniforms.tColorB.value = tex[2];
     uniforms.tDepthB.value = tex[3];
     uniforms.uTexA.value.set(tex[0].image.width, tex[0].image.height);
     uniforms.uTexB.value.set(tex[2].image.width, tex[2].image.height);
+    if (tex[4]) uniforms.tLines.value = tex[4];
     ready = true;
-    if (opts.onReady) opts.onReady({ tier: tier });
+    if (opts.onReady) opts.onReady({ tier: tier, mode: modeName });
     kick();
   }).catch(function (err) {
     if (opts.onError) opts.onError(err);

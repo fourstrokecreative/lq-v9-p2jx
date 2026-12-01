@@ -46,16 +46,26 @@
   </nav>
 </header>
 <main id="main">
-<section class="phero ink" aria-labelledby="h1">
-  <div class="phero__txt">
+<section class="ihero " data-hero aria-labelledby="h1">
+  <div class="ihero__gl" data-hero-gl data-gl-mode="strata"
+       data-src-a="../assets/img/gl/about.webp" data-depth-a="../assets/img/gl/about-depth.webp" data-ambient="0.48" data-focus-x="0.58" data-focus-y="0.4">
+    <canvas class="hero__canvas" aria-hidden="true"></canvas>
+    <div class="hero__fallback">
+      <img class="hero__still" src="../assets/img/gl/about-fallback.webp" alt="Terraced benches of an open-cut mine, with haul roads and plant in the pit." width="2000" height="1333" fetchpriority="high" decoding="async">
+    </div>
+  </div>
+  <div class="ihero__type">
     <p class="lbl">ABOUT LIQUIID</p>
-    <h1 class="hl hl--xl" id="h1"><span class="hl__a" data-lines>Mining trade labour, built on good people.</span><span class="hl__b">Nothing to prove. Plenty to stand behind.</span></h1>
-    <p class="lead" data-rise>LIQUIID is a mining trade labour business established in Mudgee in October 2017 by Sebastian Flack, with an office now on the Central Coast. Seb started his apprenticeship in 2007 and has close to 20 years on the tools and in leadership roles. The business has grown on reputation and relationships, with one simple rule: quality over quantity.</p>
+    <h1 class="hl " id="h1"><span class="hl__a" data-lines>Mining trade labour,</span><span class="hl__b">built on good people.</span></h1>
+    <p class="ihero__lead">LIQUIID is a mining trade labour business established in Mudgee in October 2017 by Sebastian Flack, with an office now on the Central Coast. Seb started his apprenticeship in 2007 and has close to 20 years on the tools and in leadership roles. The business has grown on reputation and relationships, with one simple rule: quality over quantity.</p>
     
   </div>
-  <figure class="phero__img " data-strips data-cursor=""><img class="" src="../assets/img/photo/crew-walk-1400.webp" srcset="../assets/img/photo/crew-walk-800.webp 800w, ../assets/img/photo/crew-walk-1400.webp 1400w" sizes="(max-width:860px) 100vw, 44vw" width="1400" height="1499" alt="Two workers in hi-vis vests and hard hats walking across a dusty site" fetchpriority="high"><figcaption>Stock photo · swap for Seb's own</figcaption></figure>
-  <span class="phero__scroll" aria-hidden="true"><i></i></span>
+  <div class="hero__hud">
+    <span class="hud__note" data-hero-note>Move across the benches.</span>
+    <span class="hud__cue"><i></i><span>Scroll</span></span>
+  </div>
 </section>
+
 <section class="story" aria-labelledby="story-h">
   <div class="story__img" data-parallax><img class="" src="../assets/img/photo/pit-terraces-1800.webp" srcset="../assets/img/photo/pit-terraces-900.webp 900w, ../assets/img/photo/pit-terraces-1800.webp 1800w" sizes="100vw" width="1800" height="1200" alt="Terraced benches of an open-cut mine" loading="lazy" decoding="async"></div>
   <div class="story__body">
@@ -94,8 +104,7 @@
     <h2 class="hl hl--m" id="roots-h"><span class="hl__a" data-lines>Proud of where we are from.</span></h2>
     <p>LIQUIID was established in Mudgee and has strong connections throughout the Central West mining industry. Our office is now on the Central Coast. We're proud of those Mudgee roots. Sponsoring not for profit charities and being involved in the community is important to me personally, and it is part of how we run the business. We sponsor junior and senior sporting teams, sporting events and fundraisers, predominantly in fitness, rugby league and rugby union, and lots of our people volunteer with those organisations too.</p>
   </div>
-  <p class="credit">Stock photo, swap for a Mudgee landscape</p>
-</section>
+  </section>
 <p class="team" id="seb"><strong>Sebastian Flack</strong>, Director.</p>
 <section class="sec dust faq" aria-labelledby="faq-h">
   <div class="faq__head"><p class="lbl">FAQ</p><h2 class="hl hl--m" id="faq-h"><span class="hl__a" data-lines>Straight answers.</span></h2></div>
@@ -127,7 +136,7 @@
   <div class="tape tape--ftr" aria-hidden="true"><i></i><span class="tape__flash"></span></div>
   <div class="ftr__big" aria-hidden="true"><span>Good people.</span><span class="hl__b">Quality work.</span></div>
   <div class="ftr__grid">
-    <div class="ftr__logo"><img src="../assets/img/logo-dust.svg" alt="LIQUIID, Quality Maintenance Solutions" width="300" height="224" loading="lazy"></div>
+    <div class="ftr__logo"><div class="ftr__logo-stage" data-logo-spin><span class="ftr__logo-glow" aria-hidden="true"></span><span class="ftr__logo-ring" aria-hidden="true"></span><img src="../assets/img/logo-dust.svg" alt="LIQUIID, Quality Maintenance Solutions" width="300" height="224" loading="lazy"></div></div>
     <div class="ftr__det">
       <p class="lbl">Contact</p>
       <p>Sebastian Flack, Director<br><a href="tel:+61432268041">0432 268 041</a><br><a href="mailto:labour@liquiid.com.au">labour@liquiid.com.au</a><br>Established in Mudgee. Office on the Central Coast.</p>

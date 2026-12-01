@@ -565,11 +565,12 @@ figcaption{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-tran
   .hero__knock{font-size:clamp(44px,14vw,70px)}
   .intro__txt{font-size:clamp(22px,6.6vw,32px);max-width:28ch}
   .flap .c{font-size:15px}
-  .board .flap .c{font-size:clamp(18px,6vw,28px)}
+  .board .flap{gap:2px}
+  .board .flap .c{font-size:clamp(14px,4.4vw,22px)}
   .flap--xl .c{font-size:clamp(54px,20vw,90px)}
   .fig__n{font-size:clamp(84px,30vw,140px)}.fig--word .fig__n{font-size:clamp(60px,19vw,96px)}
   .phone{font-size:clamp(48px,14vw,70px)}
-  .ftr__big{font-size:clamp(48px,14.6vw,74px)}
+  .ftr__big{font-size:clamp(40px,11.2vw,64px)}
   .card{min-height:0}
 }
 /* reduced motion: everything static and readable */
@@ -616,3 +617,104 @@ figcaption{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-tran
   .has-tilt .who__img,.rail__card,.card,.path{transform:none!important}
 }
 
+
+/* ---------- tactile grain (subtle, site-wide) ---------- */
+html,body{overflow-x:clip}
+.ind,.ind__img,.trades{overflow-x:clip}
+[hidden]{display:none!important}
+/* One quiet film grain. Do not tile raw noise onto copy panels. */
+body::after{content:none}
+.grain-overlay{opacity:.045;animation-duration:6.4s}
+.rm .grain-overlay{opacity:.03;animation:none}
+
+/* ---------- inner photographic heroes ---------- */
+.ihero{position:relative;min-height:100vh;min-height:100svh;background:var(--ink);color:var(--dust);overflow:hidden}
+.ihero__gl{position:absolute;inset:0}
+.ihero .hero__canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ihero .hero__fallback{position:absolute;inset:0}
+.ihero .hero__still{width:100%;height:100%;object-fit:cover;object-position:center 45%}
+.ihero.is-gl .hero__fallback{opacity:0;pointer-events:none;transition:opacity .6s var(--ease)}
+.ihero__type{position:relative;z-index:3;padding:clamp(110px,16vh,180px) var(--m) clamp(80px,12vh,120px);max-width:min(820px,92vw);pointer-events:none}
+.ihero__type .cta-row,.ihero__type a,.ihero__type .btn{pointer-events:auto}
+.ihero__type::before{content:"";position:absolute;left:0;top:0;width:min(80vw,940px);height:80%;background:linear-gradient(90deg,rgba(7,10,8,.82) 0 40%,rgba(7,10,8,.35) 72%,transparent 100%);pointer-events:none;z-index:-1}
+.ihero__type .hl{text-shadow:0 6px 40px rgba(0,0,0,.55)}
+.ihero__lead{margin-top:22px;max-width:46ch;font-size:clamp(16px,1.15vw,20px);line-height:1.5;text-shadow:0 4px 24px rgba(0,0,0,.55)}
+.ihero .hero__hud{z-index:4}
+.ihero .cta-row{margin-top:28px}
+.ihero--404 .ihero__type{max-width:min(780px,94vw)}
+.rm .ihero .hero__canvas,.no-js .ihero .hero__canvas{display:none}
+.rm .ihero .hero__fallback,.no-js .ihero .hero__fallback{opacity:1}
+@media (max-width:860px){
+  .ihero__type{max-width:100%;padding:96px var(--m) 72px;padding-right:24px}
+  .ihero__type::before{width:100%;height:70%;background:linear-gradient(180deg,rgba(7,10,8,.88) 0 50%,rgba(7,10,8,.4) 80%,transparent)}
+  .ihero__type .hl{font-size:clamp(32px,10vw,52px)}
+  .ihero__lead{font-size:16px}
+}
+
+/* ---------- film strip under trade hero ---------- */
+.filmsec{background:var(--ink);padding:0 0 clamp(40px,6vw,80px);overflow:hidden}
+.filmsec .film{position:relative}
+
+/* ---------- grayscale to colour (Revolve-inspired, Pit-grade) ---------- */
+.js-color{filter:grayscale(.82) contrast(1.06) brightness(.78);transition:filter .7s var(--ease),transform .8s var(--ease);transform:scale(1.02);will-change:filter,transform}
+.js-color.is-lit{filter:grayscale(0) contrast(1.04) brightness(.96);transform:scale(1)}
+@media (hover:hover) and (pointer:fine){
+  .js-color:hover{filter:grayscale(0) contrast(1.04) brightness(.98)}
+}
+.rm .js-color{filter:none;transform:none;transition:none}
+
+/* ---------- process wheel (trade how) ---------- */
+.how__wheel{position:relative;width:min(280px,42vw);aspect-ratio:1;margin:0 0 10px auto}
+.how__ring{position:absolute;inset:0;width:100%;height:100%}
+.how__big{position:absolute;inset:0;display:grid;place-items:center}
+.how__big .flap{transform:scale(.72)}
+@media (max-width:860px){
+  .how__wheel{width:min(200px,56vw);margin:0 auto 16px}
+}
+
+/* ---------- tag-out board forms ---------- */
+.form--steps{position:relative}
+.form--steps .field input,.form--steps .field textarea{background:#121a16}
+.tagout{background-image:none}
+.tagout{background:var(--ink);color:var(--dust);border:1px solid rgba(184,188,180,.22);padding:14px 16px 10px;margin:0 0 22px;overflow:hidden}
+.tagout__kicker{font:600 11px/1 var(--mono);letter-spacing:.16em;color:var(--hv);margin:0 0 14px}
+.tagout__rail{display:flex;gap:18px;justify-content:flex-start;flex-wrap:wrap;min-height:76px;align-items:flex-end;border-top:2px solid #7a5a20;padding-top:14px}
+.tagout__slot{position:relative;width:88px;min-height:86px;display:grid;place-items:end center}
+.tagout__hook{width:14px;height:14px;border:2px solid #c4a24a;border-radius:50%;background:var(--ink);position:absolute;top:-22px;left:50%;transform:translateX(-50%);box-shadow:0 0 0 3px var(--ink)}
+.tagout__tag{display:block;width:78px;min-height:70px;background:var(--hv);color:var(--ink);clip-path:polygon(50% 0,100% 14%,100% 100%,0 100%,0 14%);font:700 10px/1.2 var(--mono);letter-spacing:.04em;text-transform:uppercase;text-align:center;padding:18px 6px 8px;transform:translateY(-18px) rotate(-4deg);opacity:0;transition:transform .45s var(--ease),opacity .35s}
+.tagout__slot.is-hung .tagout__tag{opacity:1;transform:translateY(0) rotate(-2deg)}
+.steps-nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 28px}
+.steps-nav .sp{appearance:none;background:transparent;border:1px solid rgba(184,188,180,.28);color:var(--dust);font:600 12px/1.1 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:12px 14px;cursor:pointer;text-align:left}
+.steps-nav .sp span{display:block;color:var(--hv);margin-bottom:4px;letter-spacing:.14em}
+.steps-nav .sp.is-on{border-color:var(--hv);background:rgba(255,209,0,.08);color:var(--dust)}
+.steps-nav .sp.is-on span{color:var(--hv)}
+.step{display:none}
+.step.is-on{display:block}
+.step__t{font-size:clamp(22px,2vw,32px);letter-spacing:-.04em;margin:0 0 18px}
+.step-bar{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:22px}
+.step-bar .btn{margin-top:0}
+.form--steps .preview-note{display:block;margin-top:14px;font:500 12px/1.4 var(--mono);letter-spacing:.04em;opacity:.75}
+.form.is-done .tagout,.form.is-done .steps-nav,.form.is-done .step-bar{display:none}
+@media (max-width:860px){
+  .tagout__slot{width:72px}
+  .tagout__tag{width:66px;min-height:62px;font-size:9px}
+  .steps-nav .sp{flex:1 1 calc(33% - 8px)}
+}
+
+/* ---------- footer logo spin + hi-vis glow (Revolve pattern, Liquiid colour) ---------- */
+.ftr__logo-stage{position:relative;display:inline-grid;place-items:center;--fl-h: clamp(120px,14vw,200px);width:calc(var(--fl-h)*1.6);height:calc(var(--fl-h)*1.6)}
+.ftr__logo-stage img{position:relative;z-index:2;width:var(--fl-h);height:auto;max-width:none}
+.ftr__logo-glow{position:absolute;inset:14%;border-radius:50%;background:radial-gradient(circle,rgba(255,209,0,.7) 0%,rgba(255,209,0,.2) 48%,transparent 72%);z-index:1;opacity:0;transform:scale(.6);pointer-events:none}
+.ftr__logo-ring{position:absolute;inset:6%;border:1px solid rgba(255,209,0,.5);border-radius:50%;z-index:1;opacity:0;pointer-events:none}
+.ftr__logo-stage.is-in .ftr__logo-glow{opacity:1;transform:scale(1);transition:opacity .8s,transform 1s var(--ease)}
+.ftr__logo-stage.is-in .ftr__logo-ring{opacity:1;transition:opacity .8s}
+.ftr__logo-stage.is-alive img{animation:lq-logo-spin 24s linear infinite}
+.ftr__logo-stage.is-alive .ftr__logo-glow{animation:lq-logo-glow 4.5s ease-in-out infinite}
+.ftr__logo-stage.is-alive .ftr__logo-ring{animation:lq-logo-ring 12s linear infinite}
+@keyframes lq-logo-spin{to{transform:rotate(360deg)}}
+@keyframes lq-logo-glow{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:1;transform:scale(1.08)}}
+@keyframes lq-logo-ring{to{transform:rotate(-360deg)}}
+.rm .ftr__logo-stage.is-alive img,.rm .ftr__logo-stage.is-alive .ftr__logo-glow,.rm .ftr__logo-stage.is-alive .ftr__logo-ring{animation:none}
+@media (max-width:860px){
+  .ftr__logo-stage{--fl-h:120px}
+}

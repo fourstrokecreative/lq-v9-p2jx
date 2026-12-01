@@ -77,8 +77,10 @@
   /* ---------- forms (front end only, not wired) ---------- */
   $$("[data-form]").forEach(function (wrap) {
     var form = $("form", wrap), top = $(".formerr", wrap), file = $('input[type="file"]', form), drop = $(".drop", form), fileOut = $(".drop__file", form);
-    var board = $(".form__board .flap", wrap);
     var okTypes = /\.(pdf|doc|docx)$/i;
+    var steps = $$(".step", form);
+    var isSteps = steps.length > 0;
+    var cur = 1;
     function setErr(field, msg) {
       var f = field.closest(".field"); if (!f) return;
       var e = $(".err", f);
@@ -95,59 +97,111 @@
         if (fl.size > 5 * 1024 * 1024) { setErr(field, field.dataset.msgSize); return false; }
         setErr(field, ""); return true;
       }
-      if (field.required && !v) { setErr(field, field.dataset.msg || "This one's required."); return false; }
+      if (field.required && !v) { setErr(field, field.dataset.msg || "This is required."); return false; }
       if (v && field.type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { setErr(field, field.dataset.msgFormat); return false; }
       if (v && field.type === "tel" && v.replace(/[^\d]/g, "").length < 8) { setErr(field, field.dataset.msgFormat); return false; }
       setErr(field, ""); return true;
     }
-    function quiet(field) {
-      var v = (field.value || "").trim();
-      if (field.type === "checkbox") return field.checked;
-      if (field.type === "email") return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
-      if (field.type === "tel") return v.replace(/[^\d]/g, "").length >= 8;
-      return !!v;
+    function fieldsIn(stepEl) {
+      return $$("input,textarea", stepEl).filter(function (el) { return !el.classList.contains("hp-in"); });
     }
-    var lastCount = -1;
-    function count() {
-      var n = 0;
-      $$("[required]", form).forEach(function (el) { var ok = quiet(el); if (ok) n++; var f = el.closest(".field"); if (f) f.classList.toggle("is-ok", ok && !f.classList.contains("has-error")); });
-      if (board && n !== lastCount) { lastCount = n; flapTo(board, (n < 10 ? "0" : "") + n, 40); }
+    function hangTag(i, label) {
+      var slot = $('.tagout__slot[data-slot="' + i + '"]', wrap);
+      if (!slot) return;
+      var tag = $(".tagout__tag", slot);
+      if (tag) tag.textContent = label || ("STEP 0" + i);
+      slot.classList.add("is-hung");
     }
+    function tagLabel(i) {
+      var step = steps[i - 1];
+      if (!step) return "STEP 0" + i;
+      var kind = wrap.getAttribute("data-form-kind") || "";
+      function val(id) { var el = $("#" + id, form); return el && el.value ? el.value.trim() : ""; }
+      if (kind === "need") {
+        if (i === 1) return val("roles") || "THE WORK";
+        if (i === 2) return val("timing") || "TIMING";
+        if (i === 3) return val("name") || val("company") || "HIRE";
+      } else {
+        if (i === 1) return val("name") || "YOU";
+        if (i === 2) return val("trade") || "TRADE";
+        if (i === 3) return (file && file.files && file.files[0] ? "CV" : "READY");
+      }
+      return step.querySelector(".step__t") ? step.querySelector(".step__t").textContent : ("0" + i);
+    }
+    function show(i) {
+      cur = i;
+      steps.forEach(function (s, k) { s.classList.toggle("is-on", k === i - 1); });
+      $$(".sp", wrap).forEach(function (b) {
+        var n = +b.getAttribute("data-goto");
+        b.classList.toggle("is-on", n === i);
+        b.setAttribute("aria-current", n === i ? "true" : "false");
+      });
+      var last = i === steps.length;
+      var prev = $("[data-prev]", form), next = $("[data-next]", form), hang = $("[data-hang]", form);
+      if (prev) prev.hidden = i === 1;
+      if (next) next.hidden = last;
+      if (hang) hang.hidden = !last;
+    }
+    function validateStep(i) {
+      var ok = true, first = null;
+      fieldsIn(steps[i - 1]).forEach(function (el) {
+        if (!check(el)) { ok = false; if (!first) first = el; }
+      });
+      if (!ok && first) first.focus();
+      return ok;
+    }
+    if (isSteps) show(1);
     $$("input,textarea", form).forEach(function (el) {
       if (el.classList.contains("hp-in")) return;
-      el.addEventListener("blur", function () { if (el.value || el.closest(".has-error")) check(el); count(); });
-      el.addEventListener("input", function () { if (el.closest(".has-error")) check(el); count(); });
-      el.addEventListener("change", count);
+      el.addEventListener("blur", function () { if (el.value || el.closest(".has-error")) check(el); });
+      el.addEventListener("input", function () { if (el.closest(".has-error")) check(el); });
     });
     if (file) {
       file.addEventListener("change", function () {
         var fl = file.files && file.files[0];
-        fileOut.textContent = fl ? fl.name + " (" + Math.round(fl.size / 1024) + " KB)" : "";
+        if (fileOut) fileOut.textContent = fl ? fl.name + " (" + Math.round(fl.size / 1024) + " KB)" : "";
         check(file);
       });
-      ["dragenter", "dragover"].forEach(function (t) { drop.addEventListener(t, function () { drop.classList.add("is-over"); }); });
-      ["dragleave", "drop"].forEach(function (t) { drop.addEventListener(t, function () { drop.classList.remove("is-over"); }); });
+      if (drop) {
+        ["dragenter", "dragover"].forEach(function (ev) { drop.addEventListener(ev, function () { drop.classList.add("is-over"); }); });
+        ["dragleave", "drop"].forEach(function (ev) { drop.addEventListener(ev, function () { drop.classList.remove("is-over"); }); });
+      }
     }
+    var nextBtn = $("[data-next]", form), prevBtn = $("[data-prev]", form);
+    if (nextBtn) nextBtn.addEventListener("click", function () {
+      if (!validateStep(cur)) return;
+      hangTag(cur, tagLabel(cur));
+      show(cur + 1);
+    });
+    if (prevBtn) prevBtn.addEventListener("click", function () { if (cur > 1) show(cur - 1); });
+    $$(".sp[data-goto]", wrap).forEach(function (b) {
+      b.addEventListener("click", function () {
+        var n = +b.getAttribute("data-goto");
+        if (n < cur) show(n);
+        else if (n === cur + 1) nextBtn && nextBtn.click();
+      });
+    });
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       var hp = $(".hp-in", form);
       if (hp && hp.value) return;
+      if (isSteps && !validateStep(cur)) { if (top) top.classList.add("show"); return; }
       var ok = true, first = null;
       $$("input,textarea", form).forEach(function (el) {
         if (el.classList.contains("hp-in")) return;
         if (!check(el)) { ok = false; if (!first) first = el; }
       });
-      top.classList.toggle("show", !ok);
-      if (!ok) { first.focus(); return; }
+      if (top) top.classList.toggle("show", !ok);
+      if (!ok) { if (first) first.focus(); return; }
+      hangTag(cur, tagLabel(cur));
       var btn = $('button[type="submit"]', form);
-      btn.textContent = "Sending...";
-      btn.disabled = true;
+      if (btn) { btn.textContent = "Hanging..."; btn.disabled = true; }
       /* NOT WIRED: when the backend exists, POST here and only show success after a confirmed send. */
       setTimeout(function () {
         wrap.classList.add("is-done");
         var d = $(".done", wrap);
         d.setAttribute("tabindex", "-1"); d.focus({ preventScroll: true });
-        flapTo($(".flap", d));
+        var fl = $(".flap", d); if (fl) flapTo(fl);
         window.scrollTo({ top: wrap.getBoundingClientRect().top + window.scrollY - 120 });
         if (hasG) ScrollTrigger.refresh();
       }, 700);
@@ -339,16 +393,31 @@
   /* ---------- film strip (Trade) ---------- */
   $$("[data-film]").forEach(function (f) {
     var tr = $(".film__track", f);
-    var tw = gsap.to(tr, { xPercent: -50, duration: 50, ease: "none", repeat: -1 });
-    ScrollTrigger.create({ trigger: f, start: "top bottom", end: "bottom top", onUpdate: function (s) { var v = Math.min(Math.abs(s.getVelocity()) / 300, 8); gsap.to(tw, { timeScale: 1 + v, duration: 0.2, overwrite: true, onComplete: function () { gsap.to(tw, { timeScale: 1, duration: 1 }); } }); } });
+    var tw = gsap.to(tr, { xPercent: -50, duration: 50, ease: "none", repeat: -1, paused: true });
+    ScrollTrigger.create({
+      trigger: f, start: "top bottom", end: "bottom top",
+      onEnter: function () { tw.play(); },
+      onEnterBack: function () { tw.play(); },
+      onLeave: function () { tw.pause(); },
+      onLeaveBack: function () { tw.pause(); },
+      onUpdate: function (s) { var v = Math.min(Math.abs(s.getVelocity()) / 300, 8); gsap.to(tw, { timeScale: 1 + v, duration: 0.2, overwrite: true, onComplete: function () { gsap.to(tw, { timeScale: 1, duration: 1 }); } }); }
+    });
   });
 
   /* ---------- how it works (pinned chapter with flap counter) ---------- */
   $$("[data-how]").forEach(function (sec) {
     var steps = $$(".how__step", sec), big = $(".how__big .flap", sec), bar = $(".how__bar i", sec), cur = -1;
+    var arc = $(".how__arc", sec);
     function set(i) { if (i === cur) return; cur = i; steps.forEach(function (s, k) { s.classList.toggle("is-on", k === i); }); if (big) flapTo(big, "0" + (i + 1), 45); }
     set(0);
-    ScrollTrigger.create({ trigger: sec, start: "top top", end: "bottom bottom", onUpdate: function (s) { set(Math.min(steps.length - 1, Math.floor(s.progress * steps.length))); if (bar) gsap.set(bar, { scaleX: s.progress }); } });
+    ScrollTrigger.create({ trigger: sec, start: "top top", end: "bottom bottom", onUpdate: function (s) {
+      set(Math.min(steps.length - 1, Math.floor(s.progress * steps.length)));
+      if (bar) gsap.set(bar, { scaleX: s.progress });
+      if (arc) {
+        var len = 528;
+        arc.style.strokeDashoffset = String(len * (1 - s.progress));
+      }
+    } });
   });
 
   /* ---------- look rows floating image (About) ---------- */
@@ -400,22 +469,29 @@
     gsap.from(bits, { y: 36, opacity: 0, duration: 0.7, ease: "expo.out", stagger: 0.08, delay: 0.05 });
   }
   function bootHeroGL() {
-    var slot = $("[data-hero-gl]", hero);
+    var slot = hero ? $("[data-hero-gl]", hero) : $("[data-hero-gl]");
     if (!slot) return;
+    var wrap = slot.closest("[data-hero]") || hero;
     import("./hero-gl.js").then(function (mod) {
       heroGL = mod.mount(slot, {
         onReady: function () {
-          hero.classList.add("is-gl");
-          var note = $("[data-hero-note]", hero);
-          if (note) note.textContent = "A live cap-lamp. Move it, then scroll to knock-off.";
+          if (wrap) wrap.classList.add("is-gl");
         },
-        onError: function () { hero.classList.add("is-fallback"); }
+        onError: function () { if (wrap) wrap.classList.add("is-fallback"); }
       });
     }).catch(function () {
-      hero.classList.add("is-fallback");
+      if (wrap) wrap.classList.add("is-fallback");
     });
   }
-  if (hero) {
+  function afterPaint(fn) {
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        if ("requestIdleCallback" in window) requestIdleCallback(fn, { timeout: 1400 });
+        else setTimeout(fn, 280);
+      });
+    });
+  }
+  if (hero && hero.hasAttribute("data-hero-journey")) {
     var type = $(".hero__type", hero), night = $(".hero__night", hero), knock = $(".hero__knock", hero);
     var clock = $("[data-clock]", hero), shift = $("[data-shift]", hero);
     var htl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: hero, start: "top top", end: "bottom bottom", scrub: 0.55 } });
@@ -432,21 +508,10 @@
       if (cue) cue.textContent = p < 0.8 ? "Scroll to knock-off" : "Knock-off";
       if (heroGL && heroGL.setProgress) heroGL.setProgress(p);
     });
-    if (canWebGL()) {
-      var kick = function () { bootHeroGL(); };
-      /* After first paint, then idle, so LCP is the still + type, not Three.js. */
-      var afterPaint = function (fn) {
-        requestAnimationFrame(function () {
-          requestAnimationFrame(function () {
-            if ("requestIdleCallback" in window) requestIdleCallback(fn, { timeout: 1400 });
-            else setTimeout(fn, 280);
-          });
-        });
-      };
-      afterPaint(kick);
-    } else {
-      hero.classList.add("is-fallback");
-    }
+  }
+  if ($("[data-hero-gl]")) {
+    if (canWebGL()) afterPaint(bootHeroGL);
+    else if (hero) hero.classList.add("is-fallback");
   }
 
   /* Pointer tilt on photos (desktop) */
@@ -498,6 +563,32 @@
     if (pre) pre.classList.add("is-skip");
     heroIntro();
   }
+
+
+  /* ---------- grayscale to colour when in view ---------- */
+  $$(".who__img img, .rail__img img, .film__f img, .story__img img, .path__img img, .ind img, .aside__img img, .look__float, .roots__img img").forEach(function (img) {
+    if (!img) return;
+    img.classList.add("js-color");
+    if (reduce) { img.classList.add("is-lit"); return; }
+    if (typeof IntersectionObserver === "undefined") { img.classList.add("is-lit"); return; }
+    var io = new IntersectionObserver(function (ents) {
+      ents.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("is-lit"); io.unobserve(en.target); } });
+    }, { threshold: 0.28 });
+    io.observe(img);
+  });
+
+  /* ---------- footer logo spin + hi-vis glow ---------- */
+  $$("[data-logo-spin]").forEach(function (stage) {
+    if (reduce) { stage.classList.add("is-in"); return; }
+    if (typeof IntersectionObserver === "undefined") { stage.classList.add("is-in", "is-alive"); return; }
+    var io = new IntersectionObserver(function (ents) {
+      ents.forEach(function (en) {
+        if (en.isIntersecting) { stage.classList.add("is-in", "is-alive"); }
+        else { stage.classList.remove("is-alive"); }
+      });
+    }, { threshold: 0.35 });
+    io.observe(stage);
+  });
 
   window.addEventListener("load", function () { ScrollTrigger.refresh(); });
 })();
