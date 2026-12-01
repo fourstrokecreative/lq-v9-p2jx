@@ -1,0 +1,3 @@
+# Preview / staging only. Remove Disallow and noindex at launch.
+User-agent: *
+Disallow: /

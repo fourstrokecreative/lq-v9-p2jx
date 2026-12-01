@@ -1,0 +1,2 @@
+Geist and Geist Mono are licensed under the SIL Open Font License, Version 1.1.
+See README.md in this folder and https://github.com/vercel/geist-font
