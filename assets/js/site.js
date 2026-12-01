@@ -1,4 +1,4 @@
-/* LIQUIID site v9. Vanilla JS + GSAP 3 / ScrollTrigger / SplitText / Lenis, plus lazy Three.js hero. */
+/* LIQUIID site v10. Vanilla JS + GSAP 3 / ScrollTrigger / SplitText / Lenis, plus lazy Three.js hero. */
 (function () {
   "use strict";
   var html = document.documentElement;
@@ -151,6 +151,7 @@
         var n = +b.getAttribute("data-goto");
         b.classList.toggle("is-on", n === i);
         b.setAttribute("aria-current", n === i ? "true" : "false");
+        b.classList.toggle("is-ticked", n < i);
       });
       var last = i === steps.length;
       var prev = $("[data-prev]", form), next = $("[data-next]", form), hang = $("[data-hang]", form);
@@ -158,11 +159,28 @@
       if (next) next.hidden = last;
       if (hang) hang.hidden = !last;
     }
+    function groupsOk(scope) {
+      var ok = true, first = null;
+      $$(".field--chips[data-req]", scope).forEach(function (g) {
+        var any = $$("input", g).some(function (x) { return x.checked; });
+        var e = $(".err", g);
+        g.classList.toggle("has-error", !any);
+        if (e) e.textContent = any ? "" : (g.getAttribute("data-msg") || "Pick one.");
+        if (!any) { ok = false; if (!first) first = $("input", g); }
+      });
+      return { ok: ok, first: first };
+    }
+    $$(".field--chips input", form).forEach(function (x) {
+      x.addEventListener("change", function () { var g = x.closest(".field--chips"); if (g && g.classList.contains("has-error")) groupsOk(g.parentNode); });
+    });
     function validateStep(i) {
       var ok = true, first = null;
       fieldsIn(steps[i - 1]).forEach(function (el) {
+        if (el.closest(".field--chips")) return;
         if (!check(el)) { ok = false; if (!first) first = el; }
       });
+      var g = groupsOk(steps[i - 1]);
+      if (!g.ok) { ok = false; if (!first) first = g.first; }
       if (!ok && first) first.focus();
       return ok;
     }
@@ -204,17 +222,20 @@
       if (isSteps && !validateStep(cur)) { if (top) top.classList.add("show"); return; }
       var ok = true, first = null;
       $$("input,textarea", form).forEach(function (el) {
-        if (el.classList.contains("hp-in")) return;
+        if (el.classList.contains("hp-in") || el.closest(".field--chips")) return;
         if (!check(el)) { ok = false; if (!first) first = el; }
       });
+      var gg = groupsOk(form);
+      if (!gg.ok) { ok = false; if (!first) first = gg.first; }
       if (top) top.classList.toggle("show", !ok);
       if (!ok) { if (first) first.focus(); return; }
       hangTag(cur, tagLabel(cur));
       var btn = $('button[type="submit"]', form);
-      if (btn) { btn.textContent = "Hanging..."; btn.disabled = true; }
+      if (btn) { btn.textContent = "Signing off..."; btn.disabled = true; }
       /* NOT WIRED: when the backend exists, POST here and only show success after a confirmed send. */
       setTimeout(function () {
         wrap.classList.add("is-done");
+        $$(".sp", wrap).forEach(function (b) { b.classList.add("is-ticked"); });
         var d = $(".done", wrap);
         d.setAttribute("tabindex", "-1"); d.focus({ preventScroll: true });
         var fl = $(".flap", d); if (fl) flapTo(fl);
@@ -222,6 +243,212 @@
         if (hasG) ScrollTrigger.refresh();
       }, 700);
     });
+  });
+
+  /* ===== v10 static features (run with or without motion) ===== */
+  /* today's date on the clipboard sheets, Sydney time */
+  try {
+    var dfmt = new Intl.DateTimeFormat("en-AU", { timeZone: "Australia/Sydney", day: "2-digit", month: "short", year: "numeric" });
+    $$("[data-today]").forEach(function (el) { el.textContent = dfmt.format(new Date()).toUpperCase(); });
+  } catch (e) {}
+
+  /* texture dust layers get one moving child each */
+  $$(".tex__dust").forEach(function (d) { if (!d.firstChild) d.appendChild(document.createElement("i")); });
+
+  /* shift board: Seb's best call windows, Mudgee time (placeholder windows, need Seb's OK) */
+  (function () {
+    var boards = $$("[data-shift-board]");
+    if (!boards.length) return;
+    var f;
+    try { f = new Intl.DateTimeFormat("en-AU", { timeZone: "Australia/Sydney", hour: "2-digit", minute: "2-digit", weekday: "short", hour12: false, timeZoneName: "short" }); } catch (e) { return; }
+    function upd() {
+      var parts = {};
+      f.formatToParts(new Date()).forEach(function (p) { parts[p.type] = p.value; });
+      var mins = (parseInt(parts.hour, 10) % 24) * 60 + parseInt(parts.minute, 10);
+      var wd = parts.weekday || "", tz = (parts.timeZoneName || "").toUpperCase();
+      var weekend = /^(Sat|Sun)/.test(wd);
+      var st, a, b;
+      if (weekend) { st = "off"; a = "Weekend."; b = "Leave a message or send a text and Seb will call back."; }
+      else if (mins >= 300 && mins < 360) { st = "go"; a = "Pre-start. Good time to call."; b = "Seb is most likely on the surface right now."; }
+      else if (mins >= 690 && mins < 750) { st = "go"; a = "Crib. Worth a call."; b = "If it rings out, leave a message."; }
+      else if (mins >= 1020 && mins < 1140) { st = "go"; a = "Knock-off. Best time to call."; b = "Calls and messages get returned now."; }
+      else if (mins >= 360 && mins < 1020) { st = "under"; a = "Could be underground."; b = "No signal below the portal. Leave a message or send a text."; }
+      else { st = "off"; a = "Off shift."; b = "Leave a message or send a text. Seb will call back in the next window."; }
+      boards.forEach(function (bd) {
+        bd.setAttribute("data-state", st);
+        var s1 = $("[data-shift-state]", bd), s2 = $("[data-shift-sub]", bd), z = $("[data-shift-tz]", bd);
+        if (s1 && s1.textContent !== a) s1.textContent = a;
+        if (s2 && s2.textContent !== b) s2.textContent = b;
+        if (z) z.textContent = "MUDGEE TIME" + (tz && /^AE/.test(tz) ? " · " + tz : "");
+        $$("[data-win]", bd).forEach(function (li) {
+          var r = li.getAttribute("data-win").split("-");
+          li.classList.toggle("is-now", !weekend && mins >= +r[0] && mins < +r[1]);
+        });
+      });
+    }
+    upd(); setInterval(upd, 30000);
+  })();
+
+  /* lamp room chat: scripted triage for the preview (not wired) */
+  (function () {
+    var root = $("[data-chat]");
+    if (!root) return;
+    var btn = $("[data-chat-open]", root), panel = $("#lamp-chat-panel"), log = $("[data-chat-log]", root), inp = $("[data-chat-in]", root), xb = $("[data-chat-close]", root);
+    if (!btn || !panel) return;
+    log.setAttribute("data-lenis-prevent", "");
+    panel.setAttribute("data-lenis-prevent", "");
+    var css = document.querySelector('link[rel="stylesheet"][href$="assets/css/site.css"]');
+    var base = css ? css.getAttribute("href").replace("assets/css/site.css", "") : "";
+    var TEL = "tel:+61432268041", PHONE = "0432 268 041";
+    var data = {}, started = false, timers = [];
+    function later(fn, ms) { var t = setTimeout(fn, reduce ? 0 : ms); timers.push(t); }
+    function scroll() { log.scrollTop = log.scrollHeight; }
+    function say(text, who) {
+      var d = document.createElement("div");
+      d.className = "msg msg--" + (who || "bot");
+      d.textContent = text;
+      log.appendChild(d); scroll();
+      return d;
+    }
+    function bot(lines, then) {
+      lines = [].concat(lines);
+      inp.innerHTML = "";
+      var i = 0;
+      (function next() {
+        if (i >= lines.length) { if (then) then(); return; }
+        var ty = document.createElement("div");
+        ty.className = "msg msg--bot msg--typing";
+        ty.setAttribute("aria-hidden", "true");
+        ty.innerHTML = "<i></i><i></i><i></i>";
+        log.appendChild(ty); scroll();
+        later(function () { ty.remove(); say(lines[i]); i++; next(); }, 420 + Math.min(700, lines[i].length * 12));
+      })();
+    }
+    function opts(list) {
+      inp.innerHTML = "";
+      list.forEach(function (o) {
+        var el = document.createElement(o.href ? "a" : "button");
+        el.className = "opt" + (o.hv ? " opt--hv" : "");
+        el.textContent = o.label;
+        if (o.href) { el.href = o.href; }
+        else {
+          el.type = "button";
+          el.addEventListener("click", function () {
+            if (o.echo !== false) say(o.label, "me");
+            if (o.key) data[o.key] = o.value || o.label;
+            o.go();
+          });
+        }
+        inp.appendChild(el);
+      });
+      var f = inp.querySelector(".opt"); if (f && !panel.hidden) f.focus({ preventScroll: true });
+    }
+    function ask(ph, key, next, kind, check) {
+      inp.innerHTML = "";
+      var fm = document.createElement("form");
+      fm.className = "lamp-chat__form";
+      var i = document.createElement("input");
+      i.type = kind || "text"; i.placeholder = ph; i.setAttribute("aria-label", ph); i.required = true;
+      if (kind === "tel") i.autocomplete = "tel"; if (key === "name") i.autocomplete = "name";
+      var b = document.createElement("button"); b.type = "submit"; b.textContent = "Send";
+      fm.appendChild(i); fm.appendChild(b); inp.appendChild(fm);
+      fm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var v = i.value.trim();
+        if (!v || (check && !check(v))) { i.focus(); i.style.borderColor = "#B3341A"; return; }
+        data[key] = v; say(v, "me"); next();
+      });
+      if (!panel.hidden) i.focus({ preventScroll: true });
+    }
+    var LABEL = { path: "Looking for", trade: "Trade", site: "Site or region", urgency: "Timing", based: "Based", start: "Start", msg: "About", name: "Name", phone: "Phone" };
+    var flows = {
+      start: function () {
+        data = {};
+        bot(["G'day. This is the LIQUIID lamp room.", "A few quick taps and Seb gets what he needs. What brings you in?"], function () {
+          opts([
+            { label: "I need workers", key: "path", value: "Workers", go: flows.need1 },
+            { label: "I want work", key: "path", value: "Work", go: flows.work1 },
+            { label: "Something else", key: "path", value: "Something else", go: flows.other1 }
+          ]);
+        });
+      },
+      need1: function () { bot("Good stuff. What trades are you after?", function () { opts(["Mechanical", "Electrical", "Supervision or coordination", "Not sure yet"].map(function (t) { return { label: t, key: "trade", go: flows.need2 }; })); }); },
+      need2: function () {
+        bot("Where's the site?", function () {
+          opts([
+            { label: "Central West NSW", key: "site", go: flows.need3 },
+            { label: "Hunter", key: "site", go: flows.need3 },
+            { label: "Central Coast", key: "site", go: flows.need3 },
+            { label: "Somewhere else", go: function () { bot("No worries. Which town or region?", function () { ask("Town or region", "site", flows.need3); }); } }
+          ]);
+        });
+      },
+      need3: function () {
+        bot("And how soon do you need people?", function () {
+          opts(["Breakdown, need people now", "Planned shutdown", "Ongoing", "Just planning ahead"].map(function (t) { return { label: t, key: "urgency", go: flows.contact }; }));
+        });
+      },
+      work1: function () { bot("Good to hear from you. What's your trade?", function () { opts(["Mechanical", "Electrical", "Something else"].map(function (t) { return { label: t, key: "trade", go: flows.work2 }; })); }); },
+      work2: function () { bot("Where are you based? Your town is plenty.", function () { ask("Your town", "based", flows.work3); }); },
+      work3: function () { bot("When could you start?", function () { opts(["Straight away", "Within a month", "Just keen to connect"].map(function (t) { return { label: t, key: "start", go: flows.contact }; })); }); },
+      other1: function () { bot("Sure thing. What's it about?", function () { ask("Type a short message", "msg", flows.contact); }); },
+      contact: function () {
+        var pre = data.urgency && /^Breakdown/.test(data.urgency) ? ["If it's a breakdown, calling is quickest: " + PHONE + "."] : [];
+        bot(pre.concat(["Last bit. What's your name?"]), function () {
+          ask("Your name", "name", function () {
+            bot("Thanks " + data.name.split(" ")[0] + ". Best number for Seb to call you back on?", function () {
+              ask("Phone number", "phone", flows.summary, "tel", function (v) { return v.replace(/[^\d]/g, "").length >= 8; });
+            });
+          });
+        });
+      },
+      summary: function () {
+        bot("Here's what Seb will see.", function () {
+          var card = document.createElement("div");
+          card.className = "msg msg--sum";
+          var h = document.createElement("p"); h.textContent = "Lamp room note"; card.appendChild(h);
+          var dl = document.createElement("dl");
+          Object.keys(LABEL).forEach(function (k) {
+            if (!data[k]) return;
+            var dt = document.createElement("dt"); dt.textContent = LABEL[k];
+            var dd = document.createElement("dd"); dd.textContent = data[k];
+            dl.appendChild(dt); dl.appendChild(dd);
+          });
+          card.appendChild(dl); log.appendChild(card); scroll();
+          var full = data.path === "Work" ? base + "find-work/" : base + "need-workers/";
+          opts([
+            { label: "Send to LIQUIID", hv: true, go: function () {
+              bot(["Preview only: in the live site this goes straight to Seb at labour@liquiid.com.au. Nothing was sent.", "Want to fill in the full sheet or give Seb a call?"], function () {
+                opts([{ label: "Call Seb", href: TEL, hv: true }, { label: data.path === "Work" ? "Introduce yourself" : "Open the full sheet", href: full }, { label: "Start again", echo: false, go: restart }]);
+              });
+            } },
+            { label: "Call Seb", href: TEL },
+            { label: "Start again", echo: false, go: restart }
+          ]);
+        });
+      }
+    };
+    function restart() { timers.forEach(clearTimeout); timers = []; log.innerHTML = ""; flows.start(); }
+    function open() {
+      panel.hidden = false; btn.setAttribute("aria-expanded", "true");
+      if (!started) { started = true; flows.start(); }
+      else { var f = inp.querySelector(".opt,input"); if (f) f.focus({ preventScroll: true }); }
+    }
+    function close() { panel.hidden = true; btn.setAttribute("aria-expanded", "false"); btn.focus({ preventScroll: true }); }
+    btn.addEventListener("click", function () { panel.hidden ? open() : close(); });
+    if (xb) xb.addEventListener("click", close);
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !panel.hidden) close(); });
+  })();
+
+  /* footer seam reveal (in view) and lamp sweep only while visible */
+  $$("[data-seam-wrap]").forEach(function (seam) {
+    if (reduce || !window.IntersectionObserver) { seam.classList.add("is-in"); return; }
+    new IntersectionObserver(function (ents) {
+      ents.forEach(function (en) {
+        if (en.isIntersecting) seam.classList.add("is-in", "is-alive");
+        else seam.classList.remove("is-alive");
+      });
+    }, { threshold: 0.3 }).observe(seam);
   });
 
   /* ---------- hero video slot ---------- */
@@ -523,10 +750,26 @@
       return true; /* run on software GL too; hero-gl caps pixel ratio */
     } catch (err) { return false; }
   }
+  var wantLamp = false;
   function heroIntro() {
+    wantLamp = true;
+    if (heroGL && heroGL.lampOn) heroGL.lampOn();
     if (!hero) return;
     var bits = [$(".hero__lbl", hero), $(".hero__h1a", hero), $(".hero__h1b", hero), $(".hero__hud", hero)].filter(Boolean);
     gsap.from(bits, { y: 36, opacity: 0, duration: 0.7, ease: "expo.out", stagger: 0.08, delay: 0.05 });
+  }
+  var glint = $(".hero__glint"), glintH = glint ? glint.parentNode : null, glintPin = $(".hero__pin"), lampState = false, lastG = "";
+  function lampGlint(lx, ly, size, pw) {
+    if (pw > 0.5 && !lampState && hero) { lampState = true; hero.classList.add("is-lamp-on"); }
+    if (!glint || !glintPin) return;
+    var pr = glintPin.getBoundingClientRect(), r = glintH.getBoundingClientRect();
+    var x = lx * pr.width - (r.left - pr.left), y = (1 - ly) * pr.height - (r.top - pr.top);
+    var g = Math.round(x) + "," + Math.round(y) + "," + pw.toFixed(2);
+    if (g === lastG) return; lastG = g;
+    glint.style.setProperty("--gx", Math.round(x) + "px");
+    glint.style.setProperty("--gy", Math.round(y) + "px");
+    glint.style.setProperty("--gr", Math.round(Math.max(110, size * pr.height * 0.62)) + "px");
+    glint.style.opacity = Math.min(1, pw).toFixed(2);
   }
   function bootHeroGL() {
     var slot = hero ? $("[data-hero-gl]", hero) : $("[data-hero-gl]");
@@ -534,9 +777,12 @@
     var wrap = slot.closest("[data-hero]") || hero;
     import("./hero-gl.js").then(function (mod) {
       heroGL = mod.mount(slot, {
+        autoLamp: false,
         onReady: function () {
           if (wrap) wrap.classList.add("is-gl");
+          if (wantLamp && heroGL && heroGL.lampOn) setTimeout(function () { heroGL.lampOn(); }, 60);
         },
+        onLamp: lampGlint,
         onError: function () { if (wrap) wrap.classList.add("is-fallback"); }
       });
     }).catch(function () {
@@ -637,18 +883,52 @@
     io.observe(img);
   });
 
-  /* ---------- footer logo spin + hi-vis glow ---------- */
-  $$("[data-logo-spin]").forEach(function (stage) {
-    if (reduce) { stage.classList.add("is-in"); return; }
-    if (typeof IntersectionObserver === "undefined") { stage.classList.add("is-in", "is-alive"); return; }
-    var io = new IntersectionObserver(function (ents) {
-      ents.forEach(function (en) {
-        if (en.isIntersecting) { stage.classList.add("is-in", "is-alive"); }
-        else { stage.classList.remove("is-alive"); }
-      });
-    }, { threshold: 0.35 });
-    io.observe(stage);
+  /* ===== v10 motion ===== */
+  /* layered coal dust parallax on textured sections */
+  $$(".tex__dust>i").forEach(function (i) {
+    var deep = i.parentNode.classList.contains("tex__dust--b");
+    gsap.fromTo(i, { yPercent: deep ? -14 : -6 }, { yPercent: deep ? 14 : 6, ease: "none", scrollTrigger: { trigger: i.parentNode.parentNode, start: "top bottom", end: "bottom top", scrub: true } });
   });
+
+  /* roof bolt pattern: mesh draws in, bolts get torqued, principles land */
+  $$("[data-bolts]").forEach(function (sec) {
+    var ls = $$(".mesh-l", sec), bolts = $$(".bolt__in", sec), items = $$(".bolts__i", sec);
+    ls.forEach(function (l) { var len = Math.hypot(l.x2.baseVal.value - l.x1.baseVal.value, l.y2.baseVal.value - l.y1.baseVal.value); l.style.strokeDasharray = len; l.style.strokeDashoffset = len; });
+    gsap.set(bolts, { scale: 0, rotation: -90, transformOrigin: "50% 50%" });
+    gsap.set(items, { opacity: 0, x: 40 });
+    var tl = gsap.timeline({ scrollTrigger: { trigger: sec, start: "top 75%", end: "center 45%", scrub: 0.6 } });
+    tl.to(ls, { strokeDashoffset: 0, duration: 1, stagger: 0.02, ease: "none" }, 0)
+      .to(bolts, { scale: 1, rotation: 0, duration: 0.35, stagger: 0.09, ease: "back.out(2)" }, 0.35)
+      .to(items, { opacity: 1, x: 0, duration: 0.4, stagger: 0.25, ease: "power2.out" }, 0.45);
+  });
+
+  /* conveyor belt: stats ride across with the scroll, rollers turn */
+  $$("[data-belt]").forEach(function (sec) {
+    var cargo = $("[data-belt-cargo]", sec), rollers = $$(".belt__rollers i", sec), skin = $(".belt__skin", sec);
+    if (!cargo) return;
+    function travel() { return Math.max(0, cargo.scrollWidth - window.innerWidth * 0.9); }
+    var st = { trigger: sec, start: "top 85%", end: "bottom 15%", scrub: 0.8, invalidateOnRefresh: true };
+    gsap.fromTo(cargo, { x: function () { return window.innerWidth * 0.18; } }, { x: function () { return -travel(); }, ease: "none", scrollTrigger: st });
+    gsap.to(rollers, { rotation: 1080, ease: "none", scrollTrigger: { trigger: sec, start: "top 85%", end: "bottom 15%", scrub: 0.8 } });
+    if (skin) gsap.fromTo(skin, { backgroundPositionX: 0 }, { backgroundPositionX: -1600, ease: "none", scrollTrigger: { trigger: sec, start: "top 85%", end: "bottom 15%", scrub: 0.8 } });
+  });
+
+  /* footer strata seam: layers drift, logo is cut free, cap-lamp sweeps it */
+  $$("[data-seam-wrap]").forEach(function (seam) {
+    $$("[data-seam]", seam).forEach(function (l) {
+      var sp = parseFloat(l.getAttribute("data-seam")) || 0.1;
+      gsap.fromTo(l, { xPercent: -sp * 60 }, { xPercent: sp * 60, ease: "none", scrollTrigger: { trigger: seam, start: "top bottom", end: "bottom top", scrub: true } });
+    });
+  });
+
+  /* gas detector readout in the hero: tiny live jitter on O2 only */
+  (function () {
+    var o2 = $('[data-gas="o2"]');
+    if (!o2 || !hero) return;
+    var vis = true;
+    if (window.IntersectionObserver) new IntersectionObserver(function (e) { vis = e[0].isIntersecting; }).observe(hero);
+    setInterval(function () { if (!vis || document.hidden) return; o2.textContent = (20.8 + Math.round(Math.random()) * 0.1).toFixed(1); }, 1700);
+  })();
 
   window.addEventListener("load", function () { ScrollTrigger.refresh(); });
 })();

@@ -1,4 +1,4 @@
-/* LIQUIID v9 hero: cap-lamp over real mine photography (Three.js r170). */
+/* LIQUIID v10 hero: lamp on. Cap-lamp flicker, lit haze, depth dolly up the heading (Three.js r170). */
 import * as THREE from "./vendor/three.module.min.js";
 
 function tierOf() {
@@ -37,10 +37,14 @@ var FRAG = [
   "precision highp float;",
   "uniform sampler2D tColorA, tDepthA, tColorB, tDepthB, tLines;",
   "uniform vec2 uView, uTexA, uTexB, uLamp, uLook, uPanA, uPanB, uFocusA, uFocusB;",
-  "uniform float uProgress, uTime, uFill, uZoom, uMix, uAmbient, uLampSize, uLampAmt, uMode, uPara;",
+  "uniform float uProgress, uTime, uFill, uZoom, uMix, uAmbient, uLampSize, uLampAmt, uMode, uPara, uPower, uHaze, uPush;",
   "uniform vec3 uLampColor;",
   "varying vec2 vUv;",
 
+  "float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }",
+  "float vnoise(vec2 p){ vec2 i = floor(p); vec2 f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);",
+  "  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y); }",
+  "float fbm(vec2 p){ float v = 0.0; float a = 0.5; for (int i = 0; i < 4; i++){ v += a * vnoise(p); p = p * 2.03 + vec2(1.7, 9.2); a *= 0.5; } return v; }",
   "vec2 cover(vec2 uv, vec2 tex, vec2 view, vec2 pan, float zoom, vec2 focus){",
   "  float tra = tex.x / max(tex.y, 1.0);",
   "  float vra = view.x / max(view.y, 1.0);",
@@ -58,9 +62,10 @@ var FRAG = [
   "  return s;",
   "}",
 
-  "vec4 samplePlate(sampler2D tColor, sampler2D tDepth, vec2 tex, vec2 pan, vec2 look, float zoom, vec2 focus){",
+  "vec4 samplePlate(sampler2D tColor, sampler2D tDepth, vec2 tex, vec2 pan, vec2 look, float zoom, vec2 focus, float push){",
   "  vec2 uv = cover(vUv, tex, uView, pan, zoom, focus);",
   "  float d0 = texture2D(tDepth, clamp(uv, 0.0, 1.0)).r;",
+  "  uv = focus + (uv - focus) / (1.0 + push * d0);",
   "  uv += look * uPara * (1.0 - d0);",
   "  uv = clamp(uv, 0.0, 1.0);",
   "  vec3 col = texture2D(tColor, uv).rgb;",
@@ -69,8 +74,8 @@ var FRAG = [
   "}",
 
   "void main(){",
-  "  vec4 a = samplePlate(tColorA, tDepthA, uTexA, uPanA, uLook, uZoom, uFocusA);",
-  "  vec4 b = samplePlate(tColorB, tDepthB, uTexB, uPanB, uLook * 0.5, mix(1.0, 1.06, uMix), uFocusB);",
+  "  vec4 a = samplePlate(tColorA, tDepthA, uTexA, uPanA, uLook, uZoom, uFocusA, uPush);",
+  "  vec4 b = samplePlate(tColorB, tDepthB, uTexB, uPanB, uLook * 0.5, mix(1.0, 1.06, uMix), uFocusB, 0.0);",
   "  float m = smoothstep(0.0, 1.0, uMix);",
   "  vec3 alb = mix(a.rgb, b.rgb, m);",
   "  float dep = mix(a.a, b.a, m);",
@@ -80,13 +85,23 @@ var FRAG = [
   "  float dist = length(p);",
   "  float core = exp(-pow(dist / max(uLampSize * 0.22, 0.001), 2.0) * 2.8);",
   "  float halo = exp(-pow(dist / max(uLampSize, 0.001), 2.0) * 2.1);",
-  "  float lamp = (core * 1.35 + halo * 0.45) * uLampAmt;",
+  "  float lamp = (core * 1.35 + halo * 0.45) * uLampAmt * uPower;",
   "  lamp *= mix(0.75, 1.15, dep);",
 
-  "  float ambient = uAmbient + uFill * 0.85;",
+  "  float ambient = (uAmbient + uFill * 0.85) * mix(0.18, 1.0, clamp(uPower * 1.4, 0.0, 1.0));",
   "  vec3 lit = alb * (ambient + lamp * uLampColor);",
   "  /* faint warm bounce near the beam */",
-  "  lit += alb * uLampColor * halo * 0.12 * uLampAmt;",
+  "  lit += alb * uLampColor * halo * 0.12 * uLampAmt * uPower;",
+  "  /* lit haze: coal dust hanging in the beam, with soft rays from the lamp */",
+  "  if (uHaze > 0.01){",
+  "    vec2 hp = vUv * aspect * 3.2 + vec2(uTime * 0.035, -uTime * 0.022);",
+  "    float hz = fbm(hp + fbm(hp * 0.6 + uTime * 0.018));",
+  "    float ang = atan(p.y, p.x + 0.0001);",
+  "    float rays = 0.68 + 0.32 * vnoise(vec2(ang * 4.0 + 20.0, uTime * 0.12));",
+  "    rays = mix(1.0, rays, smoothstep(0.03, 0.28, dist));",
+  "    float wide = exp(-pow(dist / max(uLampSize * 1.7, 0.001), 2.0) * 1.5);",
+  "    lit += uLampColor * hz * hz * wide * rays * uHaze * uPower * uLampAmt * 0.55;",
+  "  }",
 
   "  /* soft vignette so type sits on darkness, weaker at knock-off */",
   "  float vig = smoothstep(-0.05, 0.48, vUv.x) * smoothstep(1.12, 0.62, vUv.x);",
@@ -106,6 +121,9 @@ var FRAG = [
   "    lit = lit * 0.86 + ink * ln * reveal * 1.55;",
   "  }",
 
+  "  /* portal bloom: daylight floods in as the heading opens to knock-off */",
+  "  float flash = smoothstep(0.0, 0.5, uMix) * smoothstep(1.0, 0.5, uMix);",
+  "  lit += vec3(1.0, 0.95, 0.84) * flash * 0.5;",
   "  gl_FragColor = vec4(clamp(lit, 0.0, 1.0), 1.0);",
   "}"
 ].join("\n");
@@ -237,7 +255,10 @@ export function mount(slot, opts) {
     uLampColor: { value: new THREE.Color(1.0, 0.93, 0.72) },
     tLines: { value: null },
     uMode: { value: 0 },
-    uPara: { value: modeId === 3 ? 0.09 : 0.045 }
+    uPara: { value: modeId === 3 ? 0.09 : 0.045 },
+    uPower: { value: 0 },
+    uHaze: { value: modeId === 0 || modeId === 1 ? 1.0 : modeId === 3 ? 0.55 : 0.35 },
+    uPush: { value: 0 }
   };
   uniforms.uMode.value = modeId;
 
@@ -265,6 +286,21 @@ export function mount(slot, opts) {
   var lastInput = performance.now();
   var settled = 0;
   var ready = false;
+  var powerAt = -1; /* seconds (render clock) when the lamp was switched on */
+  var FLICK = [[0, 0], [0.12, 0.85], [0.18, 0.15], [0.30, 1], [0.36, 0.35], [0.46, 1]];
+  function powerAtT(t) {
+    if (powerAt < 0) return 0;
+    var k = (t - powerAt) / 1.1;
+    if (k >= 0.46) return 1;
+    var v = 0;
+    for (var i = 0; i < FLICK.length; i++) if (k >= FLICK[i][0]) v = FLICK[i][1];
+    return v;
+  }
+  function lampOn() {
+    if (powerAt >= 0) return;
+    powerAt = (performance.now() - t0) / 1000;
+    kick();
+  }
 
   function viewPan() {
     var w = slot.clientWidth || 1, h = slot.clientHeight || 1;
@@ -337,7 +373,9 @@ export function mount(slot, opts) {
 
     var movingPtr = Math.abs(ptr.tx - ptr.x) > 0.0015 || Math.abs(ptr.ty - ptr.y) > 0.0015;
     var idleFor = now - lastInput;
-    if (!movingPtr && idleFor > 1400) {
+    var intro = powerAt >= 0 && (t - powerAt) < 4.6;
+    if (intro) { lastInput = now; }
+    if (!movingPtr && idleFor > 2600) {
       settled++;
       if (settled > 10) {
         /* one last still frame, then sleep */
@@ -355,30 +393,37 @@ export function mount(slot, opts) {
 
   function render(t, p) {
     var tall = (slot.clientWidth || 1) / (slot.clientHeight || 1) < 0.72;
-    var homeX = tall ? 0.58 : 0.64;
-    var homeY = tall ? 0.66 : 0.54;
+    var homeX = modeId === 0 ? (tall ? 0.44 : 0.64) : (tall ? 0.58 : 0.64);
+    var homeY = modeId === 0 ? (tall ? 0.56 : 0.54) : (tall ? 0.66 : 0.54);
     var lx, ly;
     if (ptr.has) {
       lx = 0.5 + ptr.x * 0.48;
       ly = 0.5 + ptr.y * 0.42;
     } else {
-      /* gentle idle wander until the first touch or move */
-      lx = homeX + Math.sin(t * 0.35) * 0.06;
-      ly = homeY + Math.cos(t * 0.27) * 0.04;
-      lastInput = performance.now(); /* keep alive while wandering, until first input... */
-      /* actually: wander only for the first 5s, then rest */
-      if (t > 2.2) { lx = homeX; ly = homeY; }
+      /* scripted look-around: the lamp reads the headline, then settles on the work */
+      var since = powerAt >= 0 ? t - powerAt : 0;
+      var txY = tall ? 0.74 : 0.66;
+      var k1 = smooth((since - 0.5) / 1.6), k2 = smooth((since - 2.3) / 1.4);
+      var sx = 0.14 + (0.74 - 0.14) * k1, sy = txY + Math.sin(k1 * 3.14) * 0.03;
+      lx = sx + (homeX - sx) * k2;
+      ly = sy + (homeY - sy) * k2;
+      if (modeId === 0) ly -= p * (tall ? 0.16 : 0.1);
     }
+    if (modeId !== 0 && !ptr.has) { lx = homeX + (lx - homeX) * 0.35; ly = homeY + (ly - homeY) * 0.35; }
+    var pw = powerAtT(t);
+    uniforms.uPower.value = pw;
     uniforms.uLamp.value.set(lx, ly);
     uniforms.uLook.value.set(ptr.x * 0.9, ptr.y * 0.7);
     uniforms.uProgress.value = p;
     uniforms.uTime.value = t;
     var tallZ = (slot.clientWidth || 1) / (slot.clientHeight || 1) < 0.72;
     if (modeId === 0) {
-      uniforms.uZoom.value = (tallZ ? 1.08 : 1.28) + p * 0.10;
+      var walk = smooth(Math.min(1, p / 0.66));
+      uniforms.uZoom.value = (tallZ ? 1.08 : 1.28) + walk * 0.34;
+      uniforms.uPush.value = walk * 0.22;
       uniforms.uMix.value = smooth(Math.max(0, (p - 0.62) / 0.28));
       uniforms.uFill.value = smooth(Math.max(0, (p - 0.55) / 0.35));
-      uniforms.uAmbient.value = 0.20 + uniforms.uFill.value * 0.18;
+      uniforms.uAmbient.value = (tall ? 0.25 : 0.21) + uniforms.uFill.value * 0.18;
       uniforms.uLampAmt.value = 1.25 * (1.0 - uniforms.uFill.value * 0.72);
       uniforms.uLampSize.value = tall ? 0.34 : 0.26;
     } else if (modeId === 2) {
@@ -419,11 +464,12 @@ export function mount(slot, opts) {
     dust.material.uniforms.uTime.value = t;
     dust.material.uniforms.uLamp.value.copy(uniforms.uLamp.value);
     dust.material.uniforms.uLampSize.value = uniforms.uLampSize.value;
-    dust.material.uniforms.uLampAmt.value = uniforms.uLampAmt.value * 0.95;
+    dust.material.uniforms.uLampAmt.value = uniforms.uLampAmt.value * 0.95 * pw;
     dust.material.uniforms.uAmp.value = 0.9 + (1.0 - uniforms.uFill.value) * 0.3;
     dust.visible = modeId !== 2 && uniforms.uLampAmt.value > 0.12;
 
     renderer.render(scene, camera);
+    if (opts.onLamp) opts.onLamp(lx, ly, uniforms.uLampSize.value, pw * uniforms.uLampAmt.value);
   }
 
   function smooth(t) {
@@ -478,12 +524,15 @@ export function mount(slot, opts) {
     ready = true;
     if (opts.onReady) opts.onReady({ tier: tier, mode: modeName });
     kick();
+    if (modeId !== 0 || opts.autoLamp) setTimeout(lampOn, 120);
+    else setTimeout(lampOn, 3000);
   }).catch(function (err) {
     if (opts.onError) opts.onError(err);
   });
 
   return {
     setProgress: setProgress,
+    lampOn: lampOn,
     setPointer: setPointer,
     pause: function () { running = false; if (raf) cancelAnimationFrame(raf); },
     resume: function () { kick(); },
