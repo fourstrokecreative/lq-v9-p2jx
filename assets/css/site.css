@@ -1200,3 +1200,21 @@ html.is-menu .lamp-chat,.pre:not(.is-skip)~.lamp-chat{display:none}
   .reach li:first-child{grid-column:auto}
 }
 .baseband .where__pin{color:var(--pit);font-weight:700;letter-spacing:.16em}
+
+/* contact polish: one shift board, open enquiry, click-here pathway buttons */
+body[data-page="contact"] .ftr__head .shift{display:none}
+body[data-page="contact"] .ftr__call{grid-column:1/-1}
+#form,.formsec,#enquiry{scroll-margin-top:96px}
+.dispatch__ways{max-width:none}
+.dispatch__way{display:flex;flex-direction:column;align-items:flex-start;gap:16px;min-height:0;height:100%;padding:22px 22px 24px;cursor:default}
+.dispatch__way .dispatch__body{display:flex;flex-direction:column;align-items:flex-start;gap:0;flex:1;width:100%}
+.dispatch__way .dispatch__t{margin:0}
+.dispatch__way .dispatch__d{margin:8px 0 0}
+.dispatch__way .btn{margin-top:20px}
+.dispatch__way:hover{border-color:rgba(184,188,180,.4);background:#080C0A;transform:none}
+.dispatch__sheet{margin-top:clamp(36px,5vw,64px);max-width:760px}
+.dispatch__sheet>.lbl{margin-bottom:18px}
+@media (min-width:860px){
+  .dispatch__ways{grid-template-columns:1fr 1fr;max-width:860px}
+  .dispatch__way{flex-direction:row;align-items:flex-start;gap:18px}
+}

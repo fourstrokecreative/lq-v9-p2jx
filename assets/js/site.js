@@ -289,27 +289,16 @@
     upd(); setInterval(upd, 30000);
   })();
 
-  /* contact page: reveal the general enquiry sheet */
-  $$("[data-enquiry]").forEach(function (btn) {
-    var id = btn.getAttribute("aria-controls");
-    var panel = id ? document.getElementById(id) : $("[data-enquiry-panel]");
-    if (!panel) return;
-    function open(on) {
-      panel.hidden = !on;
-      btn.setAttribute("aria-expanded", String(on));
-      btn.classList.toggle("is-open", on);
-      if (on) {
-        var go = function () {
-          var first = panel.querySelector("input:not(.hp-in), textarea");
-          if (first) first.focus({ preventScroll: true });
-        };
-        if (window.__lenis) window.__lenis.scrollTo(panel, { offset: -80, onComplete: go });
-        else { panel.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); setTimeout(go, 400); }
-      }
+  /* jump to a form or enquiry block when the URL has a hash */
+  if (location.hash) {
+    var target = document.querySelector(location.hash);
+    if (target) {
+      setTimeout(function () {
+        if (window.__lenis) window.__lenis.scrollTo(target, { offset: -80 });
+        else window.scrollTo(0, target.getBoundingClientRect().top + window.scrollY - 80);
+      }, 280);
     }
-    btn.addEventListener("click", function () { open(btn.getAttribute("aria-expanded") !== "true"); });
-    if (location.hash === "#enquiry") open(true);
-  });
+  }
 
   /* lamp room chat: scripted triage for the preview (not wired) */
   (function () {
@@ -386,7 +375,7 @@
     var flows = {
       start: function () {
         data = {};
-        bot(["G'day. This is the LIQUIID lamp room.", "A few quick taps and Seb gets what he needs. What brings you in?"], function () {
+        bot(["G'day. This is LIQUIID.", "A few quick taps and Seb gets what he needs. What brings you in?"], function () {
           opts([
             { label: "I need workers", key: "path", value: "Workers", go: flows.need1 },
             { label: "I want work", key: "path", value: "Work", go: flows.work1 },
@@ -428,7 +417,7 @@
         bot("Here's what Seb will see.", function () {
           var card = document.createElement("div");
           card.className = "msg msg--sum";
-          var h = document.createElement("p"); h.textContent = "Lamp room note"; card.appendChild(h);
+          var h = document.createElement("p"); h.textContent = "Note for Seb"; card.appendChild(h);
           var dl = document.createElement("dl");
           Object.keys(LABEL).forEach(function (k) {
             if (!data[k]) return;
