@@ -47,11 +47,11 @@
 </header>
 <main id="main">
 <section class="ihero " data-hero aria-labelledby="h1">
-  <div class="ihero__gl" data-hero-gl data-gl-mode="strata"
-       data-src-a="../assets/img/gl/about.webp" data-depth-a="../assets/img/gl/about-depth.webp" data-ambient="0.48" data-focus-x="0.58" data-focus-y="0.4">
+  <div class="ihero__gl" data-hero-gl data-gl-mode="lamp"
+       data-src-a="../assets/img/gl/about.webp" data-depth-a="../assets/img/gl/about-depth.webp" data-ambient="0.32" data-focus-x="0.5" data-focus-y="0.48">
     <canvas class="hero__canvas" aria-hidden="true"></canvas>
     <div class="hero__fallback">
-      <img class="hero__still" src="../assets/img/gl/about-fallback.webp" alt="Terraced benches of an open-cut mine, with haul roads and plant in the pit." width="2000" height="1333" fetchpriority="high" decoding="async">
+      <img class="hero__still" src="../assets/img/gl/about-fallback.webp" alt="A timbered underground mine heading with a boarded walkway and rails receding into the dark." width="2000" height="1333" fetchpriority="high" decoding="async">
     </div>
   </div>
   <div class="ihero__type">
@@ -61,7 +61,7 @@
     
   </div>
   <div class="hero__hud">
-    <span class="hud__note" data-hero-note>Move across the benches.</span>
+    <span class="hud__note" data-hero-note>Move the lamp down the heading.</span>
     <span class="hud__cue"><i></i><span>Scroll</span></span>
   </div>
 </section>
@@ -110,25 +110,33 @@
   <div class="faq__head"><p class="lbl">FAQ</p><h2 class="hl hl--m" id="faq-h"><span class="hl__a" data-lines>Straight answers.</span></h2></div>
   <div class="faq__list"><details><summary><span class="faq__n">01</span><span>Who runs LIQUIID?</span><span class="pm" aria-hidden="true"></span></summary><div class="ans"><p>LIQUIID is run by its director, Sebastian Flack. Seb has close to 20 years on the tools and in leadership roles in mining, and keeps direct relationships with our people and our clients.</p></div></details><details><summary><span class="faq__n">02</span><span>When did LIQUIID start?</span><span class="pm" aria-hidden="true"></span></summary><div class="ans"><p>LIQUIID started in October 2017, in Mudgee.</p></div></details><details><summary><span class="faq__n">03</span><span>How does LIQUIID choose its people?</span><span class="pm" aria-hidden="true"></span></summary><div class="ans"><p>Through genuine conversations and recommendations from trusted people who have worked alongside them, rather than formal, scripted interviews. Good people first, quality tradespeople second.</p></div></details><details><summary><span class="faq__n">04</span><span>Does LIQUIID support local community groups?</span><span class="pm" aria-hidden="true"></span></summary><div class="ans"><p>Yes. We sponsor junior and senior sporting teams, events and fundraisers, and support community organisations and charities. Many of our people volunteer too.</p></div></details></div>
 </section>
-<section class="paths" aria-label="Two ways in">
-  <div class="path path--hire">
-    <div class="path__img"><img class="" src="../assets/img/photo/vest-1400.webp" srcset="../assets/img/photo/vest-800.webp 800w, ../assets/img/photo/vest-1400.webp 1400w" sizes="(max-width:860px) 100vw, 50vw" width="1400" height="933" alt="Close up of a hi-vis vest with reflective tape" loading="lazy" decoding="async"></div>
-    <span class="path__big" aria-hidden="true">Hire</span>
-    <div class="path__body"><p class="lbl">FOR BUSINESSES</p>
-      <h2 class="hl hl--m"><span class="hl__a" data-lines>Need good people?</span></h2>
-      <p>Tell us who you are after, the nature of the work, the roster and when you need them. We will talk it through and be straight about whether we are the right fit.</p>
-      <div class="path__cta"><a class="btn mag" href="../need-workers/"><span>Tell us what you need</span> <span class="arr" aria-hidden="true">→</span></a></div>
-      <small>Prefer a chat? Call Seb on <a href="tel:+61432268041">0432 268 041</a>.</small>
-    </div>
+<section class="ways" aria-labelledby="ways-h" data-ways>
+  <div class="ways__head">
+    <p class="lbl">TWO WAYS IN</p>
+    <h2 class="hl " id="ways-h"><span class="hl__a" data-lines>Need workers,</span><span class="hl__b">Or looking for work.</span></h2>
   </div>
-  <div class="path path--work">
-    <div class="path__img"><img class="" src="../assets/img/photo/welder-1600.webp" srcset="../assets/img/photo/welder-800.webp 800w, ../assets/img/photo/welder-1600.webp 1600w" sizes="(max-width:860px) 100vw, 50vw" width="1600" height="1067" alt="A welder in a mask with sparks flying" loading="lazy" decoding="async"></div>
-    <span class="path__big" aria-hidden="true">Work</span>
-    <div class="path__body"><p class="lbl">FOR TRADESPEOPLE</p>
-      <h2 class="hl hl--m"><span class="hl__a" data-lines>Know your trade?</span><span class="hl__b">Let's talk.</span></h2>
-      <p>We reckon the person matters as much as the CV. Tell us about your trade, your experience and what you are after. We are always keen to meet good people, whether or not there is a role open right now.</p>
-      <div class="path__cta"><a class="tape-btn mag" href="../find-work/"><span>Introduce yourself</span> <span class="arr" aria-hidden="true">→</span></a></div>
-    </div>
+  <div class="ways__panels">
+    <article class="ways__panel is-open" tabindex="0" data-way>
+      <div class="ways__img"><img class="" src="../assets/img/photo/vest-1400.webp" srcset="../assets/img/photo/vest-800.webp 800w, ../assets/img/photo/vest-1400.webp 1400w" sizes="(max-width:860px) 100vw, 70vw" width="1400" height="933" alt="Close up of a hi-vis vest with reflective tape" loading="lazy" decoding="async"></div>
+      <div class="ways__body">
+        <p class="ways__tag">01  For businesses</p>
+        <h3 class="hl hl--m"><span class="hl__a" data-lines>Need good people?</span></h3>
+        <p>Tell us who you are after, the nature of the work, the roster and when you need them. We will talk it through and be straight about whether we are the right fit.</p>
+        <ul class="ways__chips" aria-label="The work we cover"><li>Mechanical</li><li>Electrical</li><li>Longwall</li><li>Maintenance</li></ul>
+        <div class="ways__cta"><a class="btn mag" href="../need-workers/"><span>Tell us what you need</span> <span class="arr" aria-hidden="true">→</span></a></div>
+        <p class="ways__note">Prefer a chat? Call Seb on <a href="tel:+61432268041">0432 268 041</a>.</p>
+      </div>
+    </article>
+    <article class="ways__panel" tabindex="0" data-way>
+      <div class="ways__img"><img class="" src="../assets/img/photo/welder-1600.webp" srcset="../assets/img/photo/welder-800.webp 800w, ../assets/img/photo/welder-1600.webp 1600w" sizes="(max-width:860px) 100vw, 70vw" width="1600" height="1067" alt="A welder in a mask with sparks flying" loading="lazy" decoding="async"></div>
+      <div class="ways__body">
+        <p class="ways__tag">02  For tradespeople</p>
+        <h3 class="hl hl--m"><span class="hl__a" data-lines>Know your trade?</span><span class="hl__b">Let's talk.</span></h3>
+        <p>We reckon the person matters as much as the CV. Tell us about your trade, your experience and what you are after. We are always keen to meet good people, whether or not there is a role open right now.</p>
+        <ul class="ways__chips" aria-label="How we work with tradespeople"><li>Mechanical</li><li>Electrical</li><li>A real conversation</li><li>With or without a CV</li></ul>
+        <div class="ways__cta"><a class="tape-btn mag" href="../find-work/"><span>Introduce yourself</span> <span class="arr" aria-hidden="true">→</span></a></div>
+      </div>
+    </article>
   </div>
 </section>
 </main>

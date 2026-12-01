@@ -278,7 +278,7 @@ export function mount(slot, opts) {
       } else {
         uniforms.uPanA.value.set(0.0, -0.05);
         uniforms.uPanB.value.set(0.0, 0.0);
-        uniforms.uFocusA.value.set(0.10, 0.50);
+        uniforms.uFocusA.value.set(0.06, 0.50);
       }
     } else {
       var fx = parseFloat(slot.getAttribute("data-focus-x"));
@@ -375,7 +375,7 @@ export function mount(slot, opts) {
     uniforms.uTime.value = t;
     var tallZ = (slot.clientWidth || 1) / (slot.clientHeight || 1) < 0.72;
     if (modeId === 0) {
-      uniforms.uZoom.value = (tallZ ? 1.08 : 1.50) + p * 0.12;
+      uniforms.uZoom.value = (tallZ ? 1.08 : 1.28) + p * 0.10;
       uniforms.uMix.value = smooth(Math.max(0, (p - 0.62) / 0.28));
       uniforms.uFill.value = smooth(Math.max(0, (p - 0.55) / 0.35));
       uniforms.uAmbient.value = 0.20 + uniforms.uFill.value * 0.18;

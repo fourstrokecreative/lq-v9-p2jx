@@ -390,17 +390,61 @@
     });
   });
 
-  /* ---------- film strip (Trade) ---------- */
+  /* ---------- film strip (legacy loop, if present) ---------- */
   $$("[data-film]").forEach(function (f) {
     var tr = $(".film__track", f);
+    if (!tr) return;
     var tw = gsap.to(tr, { xPercent: -50, duration: 50, ease: "none", repeat: -1, paused: true });
     ScrollTrigger.create({
       trigger: f, start: "top bottom", end: "bottom top",
       onEnter: function () { tw.play(); },
       onEnterBack: function () { tw.play(); },
       onLeave: function () { tw.pause(); },
-      onLeaveBack: function () { tw.pause(); },
-      onUpdate: function (s) { var v = Math.min(Math.abs(s.getVelocity()) / 300, 8); gsap.to(tw, { timeScale: 1 + v, duration: 0.2, overwrite: true, onComplete: function () { gsap.to(tw, { timeScale: 1, duration: 1 }); } }); }
+      onLeaveBack: function () { tw.pause(); }
+    });
+  });
+
+  /* ---------- discrete in-view film fades ---------- */
+  $$("[data-film-fade]").forEach(function (f) {
+    var slides = $$("[data-film-f]", f), dots = $$("[data-film-goto]", f), i = 0, timer = 0, on = false;
+    function show(n) {
+      i = (n + slides.length) % slides.length;
+      slides.forEach(function (s, k) { s.classList.toggle("is-on", k === i); });
+      dots.forEach(function (d, k) { d.classList.toggle("is-on", k === i); });
+    }
+    function stop() { if (timer) { clearInterval(timer); timer = 0; } }
+    function start() { stop(); if (reduce || slides.length < 2) return; timer = setInterval(function () { show(i + 1); }, 4200); }
+    show(0);
+    dots.forEach(function (d) { d.addEventListener("click", function () { show(+d.getAttribute("data-film-goto")); if (on) start(); }); });
+    f.addEventListener("mouseenter", stop);
+    f.addEventListener("mouseleave", function () { if (on) start(); });
+    if (window.IntersectionObserver) {
+      new IntersectionObserver(function (ents) {
+        ents.forEach(function (e) { on = e.isIntersecting; if (on) start(); else stop(); });
+      }, { threshold: 0.25 }).observe(f);
+    } else start();
+  });
+
+  /* ---------- two ways in (expanding cards) ---------- */
+  $$("[data-ways]").forEach(function (sec) {
+    var panels = $$("[data-way]", sec);
+    function open(p) {
+      panels.forEach(function (x) {
+        var on = x === p;
+        x.classList.toggle("is-open", on);
+        if (on) x.classList.add("is-lit");
+      });
+    }
+    panels.forEach(function (p) {
+      p.addEventListener("mouseenter", function () { open(p); });
+      p.addEventListener("focus", function () { open(p); });
+      p.addEventListener("click", function (e) {
+        if (e.target.closest("a")) return;
+        open(p);
+      });
+      p.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(p); }
+      });
     });
   });
 
