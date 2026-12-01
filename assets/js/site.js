@@ -289,6 +289,28 @@
     upd(); setInterval(upd, 30000);
   })();
 
+  /* contact page: reveal the general enquiry sheet */
+  $$("[data-enquiry]").forEach(function (btn) {
+    var id = btn.getAttribute("aria-controls");
+    var panel = id ? document.getElementById(id) : $("[data-enquiry-panel]");
+    if (!panel) return;
+    function open(on) {
+      panel.hidden = !on;
+      btn.setAttribute("aria-expanded", String(on));
+      btn.classList.toggle("is-open", on);
+      if (on) {
+        var go = function () {
+          var first = panel.querySelector("input:not(.hp-in), textarea");
+          if (first) first.focus({ preventScroll: true });
+        };
+        if (window.__lenis) window.__lenis.scrollTo(panel, { offset: -80, onComplete: go });
+        else { panel.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }); setTimeout(go, 400); }
+      }
+    }
+    btn.addEventListener("click", function () { open(btn.getAttribute("aria-expanded") !== "true"); });
+    if (location.hash === "#enquiry") open(true);
+  });
+
   /* lamp room chat: scripted triage for the preview (not wired) */
   (function () {
     var root = $("[data-chat]");
