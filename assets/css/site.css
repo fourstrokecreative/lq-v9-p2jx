@@ -66,7 +66,9 @@ figcaption{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-tran
 .mag{will-change:transform}
 
 /* ---------- chrome: grain, cursor, wipe, preloader ---------- */
-.grain-overlay{position:fixed;inset:-50%;z-index:300;pointer-events:none;background:url(../img/grain.png);opacity:.07;mix-blend-mode:overlay;animation:grain 1.2s steps(6) infinite}
+:root{--lq-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* Revolve-matched grit: same 220px feTurbulence tile, opacity .07, no blend. Static (Revolve jitters the tile; we keep it still so it never reads as snow). */
+.grain-overlay{position:fixed;inset:0;z-index:90;pointer-events:none;background-image:var(--lq-grain);background-size:220px 220px;opacity:.07;animation:none}
 @keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
 .cursor{position:fixed;left:0;top:0;z-index:350;pointer-events:none;display:none}
 .has-cursor .cursor{display:block}
@@ -627,8 +629,8 @@ html,body{overflow-x:clip}
 [hidden]{display:none!important}
 /* One quiet film grain. Do not tile raw noise onto copy panels. */
 body::after{content:none}
-.grain-overlay{opacity:.045;animation-duration:6.4s}
-.rm .grain-overlay{opacity:.03;animation:none}
+.grain-overlay{opacity:.07;animation:none}
+.rm .grain-overlay{opacity:.07;animation:none}
 
 /* ---------- inner photographic heroes ---------- */
 .ihero{position:relative;min-height:100vh;min-height:100svh;background:var(--ink);color:var(--dust);overflow:hidden}
@@ -781,14 +783,10 @@ body::after{content:none}
 
 /* ---------- section textures (Revolve-style depth, LIQUIID materials) ---------- */
 .tex{position:relative;isolation:isolate}
-.tex::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
-.tex--strata::before{opacity:.55;mix-blend-mode:soft-light;background-size:1600px 900px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='900'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0016 0.034' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.1 -0.38'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E")}
-.tex--coal::before{opacity:.5;mix-blend-mode:overlay;background-size:420px 420px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.42' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.4 -0.62'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E")}
-.tex--paper::before{opacity:.55;background:url(../img/coal-specks.png) 0 0/512px 512px;mix-blend-mode:multiply}
-.tex__dust{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
-.tex__dust>i{position:absolute;left:0;right:0;top:-30%;height:160%;display:block;background:url(../img/dust-fine.png) 0 0/512px 512px;opacity:.32;will-change:transform}
-.tex__dust--b>i{background-image:url(../img/dust-soft.png);background-size:640px 640px;opacity:.55}
-.rm .tex__dust>i{top:0;height:100%}
+.tex::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:var(--lq-grain);background-size:220px 220px;opacity:.08}
+.tex--strata::before,.tex--coal::before{opacity:.08}
+.tex--paper::before{opacity:.07}
+.tex__dust,.tex__dust>i{display:none!important}
 
 /* ---------- home hero v10: lamp on ---------- */
 .hero__h1a{position:relative}
@@ -1202,8 +1200,19 @@ html.is-menu .lamp-chat,.pre:not(.is-skip)~.lamp-chat{display:none}
 .baseband .where__pin{color:var(--pit);font-weight:700;letter-spacing:.16em}
 
 /* contact polish: one shift board, open enquiry, click-here pathway buttons */
-body[data-page="contact"] .ftr__head .shift{display:none}
-body[data-page="contact"] .ftr__call{grid-column:1/-1}
+body[data-page="contact"] .ftr__head .shift,
+body[data-shift-board="off"] .ftr__head .shift{display:none}
+body[data-page="contact"] .ftr__call,
+body[data-shift-board="off"] .ftr__call{grid-column:1/-1}
+body[data-shift-board="off"] .pit{grid-template-columns:1fr;min-height:0}
+body[data-shift-board="off"] .pit__intro,
+body[data-shift-board="off"] .reach{grid-column:1/-1;grid-row:auto}
+body[data-shift-board="off"] .pit__intro .hl__b{max-width:18em;white-space:normal}
+@media (min-width:860px){
+  body[data-shift-board="off"] .pit{grid-template-columns:1fr;min-height:0}
+  body[data-shift-board="off"] .pit__intro{grid-column:1;grid-row:1}
+  body[data-shift-board="off"] .reach{grid-column:1;grid-row:2;grid-template-columns:repeat(3,minmax(0,1fr));max-width:none}
+}
 #form,.formsec,#enquiry{scroll-margin-top:96px}
 .dispatch__ways{max-width:none}
 .dispatch__way{display:flex;flex-direction:column;align-items:flex-start;gap:16px;min-height:0;height:100%;padding:22px 22px 24px;cursor:default}
