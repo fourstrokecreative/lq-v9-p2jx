@@ -1,4 +1,4 @@
-/* LIQUIID v10 hero: lamp on. Cap-lamp flicker, lit haze, depth dolly up the heading (Three.js r170). */
+/* LIQUIID inner-page heroes: one photo plate + depth map, cap-lamp light, soft haze. No particles. (Three.js r170) */
 import * as THREE from "./vendor/three.module.min.js";
 
 function tierOf() {
@@ -35,9 +35,9 @@ var VERT = [
 
 var FRAG = [
   "precision highp float;",
-  "uniform sampler2D tColorA, tDepthA, tColorB, tDepthB, tLines;",
-  "uniform vec2 uView, uTexA, uTexB, uLamp, uLook, uPanA, uPanB, uFocusA, uFocusB;",
-  "uniform float uProgress, uTime, uFill, uZoom, uMix, uAmbient, uLampSize, uLampAmt, uMode, uPara, uPower, uHaze, uPush;",
+  "uniform sampler2D tColorA, tDepthA, tLines;",
+  "uniform vec2 uView, uTexA, uLamp, uLook, uPanA, uFocusA;",
+  "uniform float uTime, uFill, uZoom, uAmbient, uLampSize, uLampAmt, uMode, uPara, uPower, uHaze, uPush;",
   "uniform vec3 uLampColor;",
   "varying vec2 vUv;",
 
@@ -75,10 +75,8 @@ var FRAG = [
 
   "void main(){",
   "  vec4 a = samplePlate(tColorA, tDepthA, uTexA, uPanA, uLook, uZoom, uFocusA, uPush);",
-  "  vec4 b = samplePlate(tColorB, tDepthB, uTexB, uPanB, uLook * 0.5, mix(1.0, 1.06, uMix), uFocusB, 0.0);",
-  "  float m = smoothstep(0.0, 1.0, uMix);",
-  "  vec3 alb = mix(a.rgb, b.rgb, m);",
-  "  float dep = mix(a.a, b.a, m);",
+  "  vec3 alb = a.rgb;",
+  "  float dep = a.a;",
 
   "  vec2 aspect = vec2(uView.x / max(uView.y, 1.0), 1.0);",
   "  vec2 p = (vUv - uLamp) * aspect;",
@@ -92,9 +90,9 @@ var FRAG = [
   "  vec3 lit = alb * (ambient + lamp * uLampColor);",
   "  /* faint warm bounce near the beam */",
   "  lit += alb * uLampColor * halo * 0.12 * uLampAmt * uPower;",
-  "  /* lit haze: coal dust hanging in the beam, with soft rays from the lamp */",
+  "  /* soft volumetric haze in the beam: low-frequency, no specks */",
   "  if (uHaze > 0.01){",
-  "    vec2 hp = vUv * aspect * 3.2 + vec2(uTime * 0.035, -uTime * 0.022);",
+  "    vec2 hp = vUv * aspect * 1.6 + vec2(uTime * 0.02, -uTime * 0.012);",
   "    float hz = fbm(hp + fbm(hp * 0.6 + uTime * 0.018));",
   "    float ang = atan(p.y, p.x + 0.0001);",
   "    float rays = 0.68 + 0.32 * vnoise(vec2(ang * 4.0 + 20.0, uTime * 0.12));",
@@ -103,14 +101,11 @@ var FRAG = [
   "    lit += uLampColor * hz * hz * wide * rays * uHaze * uPower * uLampAmt * 0.55;",
   "  }",
 
-  "  /* soft vignette so type sits on darkness, weaker at knock-off */",
+  "  /* soft vignette so type sits on darkness */",
   "  float vig = smoothstep(-0.05, 0.48, vUv.x) * smoothstep(1.12, 0.62, vUv.x);",
   "  vig = mix(0.55 + 0.45 * vig, 0.9 + 0.1 * vig, uFill);",
   "  lit *= vig;",
 
-  "  /* film grain, very light */",
-  "  float g = fract(sin(dot(vUv * uView + uTime * 0.0, vec2(12.9898,78.233))) * 43758.5453);",
-  "  lit += (g - 0.5) * 0.02;",
 
   "  /* Blueprint / schematic line work, revealed by the lamp */",
   "  if (uMode > 1.5 && uMode < 2.5){",
@@ -121,98 +116,18 @@ var FRAG = [
   "    lit = lit * 0.86 + ink * ln * reveal * 1.55;",
   "  }",
 
-  "  /* portal bloom: daylight floods in as the heading opens to knock-off */",
-  "  float flash = smoothstep(0.0, 0.5, uMix) * smoothstep(1.0, 0.5, uMix);",
-  "  lit += vec3(1.0, 0.95, 0.84) * flash * 0.5;",
   "  gl_FragColor = vec4(clamp(lit, 0.0, 1.0), 1.0);",
   "}"
 ].join("\n");
-
-var DUST_V = [
-  "attribute float aSize;",
-  "attribute float aSeed;",
-  "uniform float uTime, uAmp, uPr;",
-  "varying float vA;",
-  "void main(){",
-  "  vec3 p = position;",
-  "  p.x += sin(uTime * 0.13 + aSeed) * 0.02;",
-  "  p.y += fract(uTime * 0.02 + aSeed) * 0.04 - 0.02;",
-  "  vec4 mv = modelViewMatrix * vec4(p, 1.0);",
-  "  gl_PointSize = min(9.0 * uPr, aSize * uAmp * uPr * 3.2);",
-  "  gl_Position = projectionMatrix * mv;",
-  "  vA = 0.55;",
-  "}"
-].join("\n");
-
-var DUST_F = [
-  "precision highp float;",
-  "uniform vec3 uColor;",
-  "uniform vec2 uLamp;",
-  "uniform float uLampSize, uLampAmt;",
-  "uniform vec2 uView;",
-  "varying float vA;",
-  "void main(){",
-  "  vec2 c = gl_PointCoord - 0.5;",
-  "  float d = length(c);",
-  "  if (d > 0.5) discard;",
-  "  float a = smoothstep(0.5, 0.08, d) * vA;",
-  "  /* only really visible inside the beam */",
-  "  vec2 scr = gl_FragCoord.xy / uView;",
-  "  vec2 aspect = vec2(uView.x / max(uView.y, 1.0), 1.0);",
-  "  float dist = length((scr - uLamp) * aspect);",
-  "  float beam = exp(-pow(dist / max(uLampSize * 1.05, 0.001), 2.0) * 1.8) * uLampAmt;",
-  "  a *= beam;",
-  "  if (a < 0.01) discard;",
-  "  gl_FragColor = vec4(uColor, a);",
-  "}"
-].join("\n");
-
-function makeDust(count) {
-  var geo = new THREE.BufferGeometry();
-  var pos = new Float32Array(count * 3);
-  var size = new Float32Array(count);
-  var seed = new Float32Array(count);
-  for (var i = 0; i < count; i++) {
-    pos[i * 3] = (Math.random() - 0.5) * 2.2;
-    pos[i * 3 + 1] = (Math.random() - 0.5) * 2.2;
-    pos[i * 3 + 2] = -0.6 - Math.random() * 1.8;
-    size[i] = 0.55 + Math.random() * 1.15;
-    seed[i] = Math.random() * 100;
-  }
-  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-  geo.setAttribute("aSize", new THREE.BufferAttribute(size, 1));
-  geo.setAttribute("aSeed", new THREE.BufferAttribute(seed, 1));
-  var mat = new THREE.ShaderMaterial({
-    transparent: true,
-    depthWrite: false,
-    depthTest: false,
-    blending: THREE.AdditiveBlending,
-    toneMapped: false,
-    uniforms: {
-      uColor: { value: new THREE.Color(0xffe7b0) },
-      uTime: { value: 0 },
-      uAmp: { value: 1 },
-      uPr: { value: 1 },
-      uLamp: { value: new THREE.Vector2(0.6, 0.55) },
-      uLampSize: { value: 0.24 },
-      uLampAmt: { value: 1 },
-      uView: { value: new THREE.Vector2(1, 1) }
-    },
-    vertexShader: DUST_V,
-    fragmentShader: DUST_F
-  });
-  return new THREE.Points(geo, mat);
-}
 
 export function mount(slot, opts) {
   opts = opts || {};
   var canvas = slot.querySelector("canvas");
   if (!canvas) return null;
-  var modeName = (slot.getAttribute("data-gl-mode") || "journey").toLowerCase();
-  var modeId = modeName === "blueprint" ? 2 : modeName === "strata" ? 3 : modeName === "lamp" ? 1 : 0;
+  var modeName = (slot.getAttribute("data-gl-mode") || "lamp").toLowerCase();
+  var modeId = modeName === "blueprint" ? 2 : modeName === "strata" ? 3 : 1;
   var tier = tierOf();
   var prCap = tier === "low" ? 1 : tier === "mid" ? 1.25 : 1.5;
-  var dustN = tier === "low" ? 70 : tier === "mid" ? 120 : 180;
 
   var renderer = new THREE.WebGLRenderer({
     canvas: canvas,
@@ -233,22 +148,15 @@ export function mount(slot, opts) {
   var uniforms = {
     tColorA: { value: null },
     tDepthA: { value: null },
-    tColorB: { value: null },
-    tDepthB: { value: null },
     uView: { value: new THREE.Vector2(1, 1) },
     uTexA: { value: new THREE.Vector2(1, 1) },
-    uTexB: { value: new THREE.Vector2(1, 1) },
     uLamp: { value: new THREE.Vector2(0.62, 0.56) },
     uLook: { value: new THREE.Vector2(0, 0) },
     uPanA: { value: new THREE.Vector2(0, 0) },
-    uPanB: { value: new THREE.Vector2(0, 0) },
     uFocusA: { value: new THREE.Vector2(0.50, 0.54) },
-    uFocusB: { value: new THREE.Vector2(0.52, 0.58) },
-    uProgress: { value: 0 },
     uTime: { value: 0 },
     uFill: { value: 0 },
     uZoom: { value: 1 },
-    uMix: { value: 0 },
     uAmbient: { value: 0.16 },
     uLampSize: { value: 0.24 },
     uLampAmt: { value: 1 },
@@ -257,7 +165,7 @@ export function mount(slot, opts) {
     uMode: { value: 0 },
     uPara: { value: modeId === 3 ? 0.09 : 0.045 },
     uPower: { value: 0 },
-    uHaze: { value: modeId === 0 || modeId === 1 ? 1.0 : modeId === 3 ? 0.55 : 0.35 },
+    uHaze: { value: modeId === 1 ? 0.8 : modeId === 3 ? 0.45 : 0.3 },
     uPush: { value: 0 }
   };
   uniforms.uMode.value = modeId;
@@ -274,10 +182,7 @@ export function mount(slot, opts) {
     })
   );
   scene.add(quad);
-  var dust = makeDust(dustN);
-  scene.add(dust);
 
-  var progress = 0;
   var ptr = { x: 0.2, y: 0, tx: 0.2, ty: 0, has: false };
   var running = false;
   var visible = true;
@@ -305,27 +210,12 @@ export function mount(slot, opts) {
   function viewPan() {
     var w = slot.clientWidth || 1, h = slot.clientHeight || 1;
     var tall = w / h < 0.72;
-    if (modeId === 0) {
-      /* Home journey: keep the tradesperson right of the headline. */
-      if (tall) {
-        uniforms.uPanA.value.set(0.0, 0.04);
-        uniforms.uPanB.value.set(0.0, 0.02);
-        uniforms.uFocusA.value.set(0.52, 0.62);
-      } else {
-        uniforms.uPanA.value.set(0.0, -0.05);
-        uniforms.uPanB.value.set(0.0, 0.0);
-        uniforms.uFocusA.value.set(0.06, 0.50);
-      }
-    } else {
-      var fx = parseFloat(slot.getAttribute("data-focus-x"));
-      var fy = parseFloat(slot.getAttribute("data-focus-y"));
-      if (isNaN(fx)) fx = tall ? 0.52 : 0.55;
-      if (isNaN(fy)) fy = tall ? 0.58 : 0.50;
-      uniforms.uPanA.value.set(0, 0);
-      uniforms.uPanB.value.set(0, 0);
-      uniforms.uFocusA.value.set(fx, fy);
-      uniforms.uFocusB.value.set(fx, fy);
-    }
+    var fx = parseFloat(slot.getAttribute("data-focus-x"));
+    var fy = parseFloat(slot.getAttribute("data-focus-y"));
+    if (isNaN(fx)) fx = tall ? 0.52 : 0.55;
+    if (isNaN(fy)) fy = tall ? 0.58 : 0.50;
+    uniforms.uPanA.value.set(0, 0);
+    uniforms.uFocusA.value.set(fx, fy);
   }
 
   function resize() {
@@ -335,8 +225,6 @@ export function mount(slot, opts) {
     renderer.setPixelRatio(pr);
     renderer.setSize(w, h, false);
     uniforms.uView.value.set(w, h);
-    dust.material.uniforms.uView.value.set(w, h);
-    dust.material.uniforms.uPr.value = pr;
     viewPan();
   }
 
@@ -347,13 +235,6 @@ export function mount(slot, opts) {
       running = true;
       raf = requestAnimationFrame(frame);
     }
-  }
-
-  function setProgress(p) {
-    p = Math.max(0, Math.min(1, p));
-    if (Math.abs(p - progress) < 0.0008) return;
-    progress = p;
-    kick();
   }
 
   function setPointer(nx, ny) {
@@ -369,7 +250,7 @@ export function mount(slot, opts) {
     var t = (now - t0) / 1000;
     ptr.x += (ptr.tx - ptr.x) * 0.09;
     ptr.y += (ptr.ty - ptr.y) * 0.09;
-    var p = progress;
+    var p = 0;
 
     var movingPtr = Math.abs(ptr.tx - ptr.x) > 0.0015 || Math.abs(ptr.ty - ptr.y) > 0.0015;
     var idleFor = now - lastInput;
@@ -393,8 +274,8 @@ export function mount(slot, opts) {
 
   function render(t, p) {
     var tall = (slot.clientWidth || 1) / (slot.clientHeight || 1) < 0.72;
-    var homeX = modeId === 0 ? (tall ? 0.44 : 0.64) : (tall ? 0.58 : 0.64);
-    var homeY = modeId === 0 ? (tall ? 0.56 : 0.54) : (tall ? 0.66 : 0.54);
+    var homeX = tall ? 0.58 : 0.64;
+    var homeY = tall ? 0.66 : 0.54;
     var lx, ly;
     if (ptr.has) {
       lx = 0.5 + ptr.x * 0.48;
@@ -407,29 +288,17 @@ export function mount(slot, opts) {
       var sx = 0.14 + (0.74 - 0.14) * k1, sy = txY + Math.sin(k1 * 3.14) * 0.03;
       lx = sx + (homeX - sx) * k2;
       ly = sy + (homeY - sy) * k2;
-      if (modeId === 0) ly -= p * (tall ? 0.16 : 0.1);
     }
-    if (modeId !== 0 && !ptr.has) { lx = homeX + (lx - homeX) * 0.35; ly = homeY + (ly - homeY) * 0.35; }
+    if (!ptr.has) { lx = homeX + (lx - homeX) * 0.35; ly = homeY + (ly - homeY) * 0.35; }
     var pw = powerAtT(t);
     uniforms.uPower.value = pw;
     uniforms.uLamp.value.set(lx, ly);
     uniforms.uLook.value.set(ptr.x * 0.9, ptr.y * 0.7);
-    uniforms.uProgress.value = p;
     uniforms.uTime.value = t;
     var tallZ = (slot.clientWidth || 1) / (slot.clientHeight || 1) < 0.72;
-    if (modeId === 0) {
-      var walk = smooth(Math.min(1, p / 0.66));
-      uniforms.uZoom.value = (tallZ ? 1.08 : 1.28) + walk * 0.34;
-      uniforms.uPush.value = walk * 0.22;
-      uniforms.uMix.value = smooth(Math.max(0, (p - 0.62) / 0.28));
-      uniforms.uFill.value = smooth(Math.max(0, (p - 0.55) / 0.35));
-      uniforms.uAmbient.value = (tall ? 0.25 : 0.21) + uniforms.uFill.value * 0.18;
-      uniforms.uLampAmt.value = 1.25 * (1.0 - uniforms.uFill.value * 0.72);
-      uniforms.uLampSize.value = tall ? 0.34 : 0.26;
-    } else if (modeId === 2) {
+    if (modeId === 2) {
       /* blueprint: keep the plate readable, lamp traces the drawing */
       uniforms.uZoom.value = (tallZ ? 1.04 : 1.12) + p * 0.08;
-      uniforms.uMix.value = 0;
       uniforms.uFill.value = 0.15;
       uniforms.uAmbient.value = 0.28;
       uniforms.uLampAmt.value = 1.15;
@@ -439,7 +308,6 @@ export function mount(slot, opts) {
       var ambS = parseFloat(slot.getAttribute("data-ambient"));
       if (isNaN(ambS)) ambS = 0.42;
       uniforms.uZoom.value = (tallZ ? 1.06 : 1.12) + p * 0.08;
-      uniforms.uMix.value = 0;
       uniforms.uFill.value = 0.38;
       uniforms.uAmbient.value = ambS;
       uniforms.uLampAmt.value = 0.7;
@@ -449,7 +317,6 @@ export function mount(slot, opts) {
       var amb = parseFloat(slot.getAttribute("data-ambient"));
       if (isNaN(amb)) amb = 0.20;
       uniforms.uZoom.value = (tallZ ? 1.06 : 1.16);
-      uniforms.uMix.value = 0;
       uniforms.uFill.value = 0;
       uniforms.uAmbient.value = amb;
       uniforms.uLampAmt.value = 1.28;
@@ -460,13 +327,6 @@ export function mount(slot, opts) {
       0.93 - uniforms.uFill.value * 0.04,
       0.72 + uniforms.uFill.value * 0.08
     );
-
-    dust.material.uniforms.uTime.value = t;
-    dust.material.uniforms.uLamp.value.copy(uniforms.uLamp.value);
-    dust.material.uniforms.uLampSize.value = uniforms.uLampSize.value;
-    dust.material.uniforms.uLampAmt.value = uniforms.uLampAmt.value * 0.95 * pw;
-    dust.material.uniforms.uAmp.value = 0.9 + (1.0 - uniforms.uFill.value) * 0.3;
-    dust.visible = modeId !== 2 && uniforms.uLampAmt.value > 0.12;
 
     renderer.render(scene, camera);
     if (opts.onLamp) opts.onLamp(lx, ly, uniforms.uLampSize.value, pw * uniforms.uLampAmt.value);
@@ -502,36 +362,27 @@ export function mount(slot, opts) {
   var loader = new THREE.TextureLoader();
   var srcA = slot.getAttribute("data-src-a");
   var dA = slot.getAttribute("data-depth-a");
-  var srcB = slot.getAttribute("data-src-b") || srcA;
-  var dB = slot.getAttribute("data-depth-b") || dA;
   var srcLines = slot.getAttribute("data-src-lines");
   var jobs = [
     loadTex(loader, srcA, true),
-    loadTex(loader, dA, false),
-    loadTex(loader, srcB, true),
-    loadTex(loader, dB, false)
+    loadTex(loader, dA, false)
   ];
   if (srcLines) jobs.push(loadTex(loader, srcLines, false));
 
   Promise.all(jobs).then(function (tex) {
     uniforms.tColorA.value = tex[0];
     uniforms.tDepthA.value = tex[1];
-    uniforms.tColorB.value = tex[2];
-    uniforms.tDepthB.value = tex[3];
     uniforms.uTexA.value.set(tex[0].image.width, tex[0].image.height);
-    uniforms.uTexB.value.set(tex[2].image.width, tex[2].image.height);
-    if (tex[4]) uniforms.tLines.value = tex[4];
+    if (tex[2]) uniforms.tLines.value = tex[2];
     ready = true;
     if (opts.onReady) opts.onReady({ tier: tier, mode: modeName });
     kick();
-    if (modeId !== 0 || opts.autoLamp) setTimeout(lampOn, 120);
-    else setTimeout(lampOn, 3000);
+    setTimeout(lampOn, 120);
   }).catch(function (err) {
     if (opts.onError) opts.onError(err);
   });
 
   return {
-    setProgress: setProgress,
     lampOn: lampOn,
     setPointer: setPointer,
     pause: function () { running = false; if (raf) cancelAnimationFrame(raf); },
@@ -547,8 +398,6 @@ export function mount(slot, opts) {
       renderer.dispose();
       quad.geometry.dispose();
       quad.material.dispose();
-      dust.geometry.dispose();
-      dust.material.dispose();
     }
   };
 }

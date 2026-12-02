@@ -21,7 +21,7 @@
 <link rel="apple-touch-icon" href="assets/img/favicon/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/Geist-Var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/GeistMono-Var.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" as="image" type="image/webp" href="assets/img/gl/heading-fallback.webp" fetchpriority="high">
+<link rel="preload" as="image" type="image/webp" href="assets/img/gl/hero-miner-fallback.webp" fetchpriority="high">
 <link rel="stylesheet" href="assets/css/site.css">
 <script>document.documentElement.classList.replace("no-js","js");try{if(matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("rm");if(sessionStorage.getItem("lq-wipe"))document.documentElement.classList.add("is-arriving")}catch(e){}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "EmploymentAgency", "@id": "https://liquiid.com.au/#business", "name": "LIQUIID", "legalName": "LIQUIID PTY LTD", "description": "Specialist skilled trades labour supplier for underground coal. Mechanical and electrical tradespeople, with supervision and coordination support. Established in Mudgee, with an office on the Central Coast.", "url": "https://liquiid.com.au/", "logo": "https://liquiid.com.au/assets/img/logo-ink.svg", "image": "https://liquiid.com.au/assets/og/home.png", "telephone": "+61432268041", "email": "labour@liquiid.com.au", "foundingDate": "2017-10", "taxID": "18 621 437 527", "address": {"@type": "PostalAddress", "addressRegion": "NSW", "addressCountry": "AU"}, "areaServed": [{"@type": "City", "name": "Mudgee"}, {"@type": "AdministrativeArea", "name": "Central West NSW"}, {"@type": "AdministrativeArea", "name": "Central Coast NSW"}], "knowsAbout": ["Underground coal mining maintenance", "Mechanical and electrical trade labour", "Planned and preventative maintenance", "Longwall, development and outbye", "CHPP and open cut maintenance"], "founder": {"@type": "Person", "@id": "https://liquiid.com.au/about/#seb", "name": "Sebastian Flack", "jobTitle": "Director"}, "sameAs": []}, {"@type": "WebSite", "@id": "https://liquiid.com.au/#website", "name": "LIQUIID", "url": "https://liquiid.com.au/", "inLanguage": "en-AU", "publisher": {"@id": "https://liquiid.com.au/#business"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What does LIQUIID do?", "acceptedAnswer": {"@type": "Answer", "text": "LIQUIID is a specialist skilled trades labour supplier for underground coal. We supply mechanical and electrical tradespeople, and supervision and coordination support when a site needs it."}}, {"@type": "Question", "name": "Where is LIQUIID based?", "acceptedAnswer": {"@type": "Answer", "text": "We were established in Mudgee, with strong connections through the Central West mining industry, and our office is now on the Central Coast. We have industry experience Australia wide."}}, {"@type": "Question", "name": "How do I hire tradespeople through LIQUIID?", "acceptedAnswer": {"@type": "Answer", "text": "Tell us the role, the nature of the work, the experience you need, the roster and the timing through the business enquiry form, or call Seb on 0432 268 041."}}, {"@type": "Question", "name": "Can I register if there is no job advertised?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. We are always interested in connecting with good people, whether or not we have an immediate position. Registering is an introduction, not an application, and it does not guarantee work."}}, {"@type": "Question", "name": "What makes LIQUIID different from a big labour hire company?", "acceptedAnswer": {"@type": "Answer", "text": "Personal involvement and accountability. Seb keeps direct relationships with our people and our clients, and if there is a problem, he is accessible."}}]}]}</script>
@@ -54,33 +54,31 @@
   </nav>
 </div>
 <main id="main">
-<section class="hero" data-hero data-hero-journey aria-labelledby="hero-h">
-  <div class="hero__pin">
+<section class="hero hero--torch" data-hero data-torch aria-labelledby="hero-h">
+  <div class="hero__stage">
     <div class="hero__gl" data-hero-gl
-         data-src-a="assets/img/gl/heading.webp"
-         data-depth-a="assets/img/gl/heading-depth.webp"
-         data-src-b="assets/img/gl/knock.webp"
-         data-depth-b="assets/img/gl/knock-depth.webp">
+         data-src="assets/img/gl/hero-miner.webp" data-depth="assets/img/gl/hero-miner-depth.webp"
+         data-subject="0.476,0.425" data-body="0.33"
+         data-place-desktop="0.7,0.27" data-zoom-desktop="1.42"
+         data-place-mobile="0.52,0.56" data-zoom-mobile="1.25">
       <canvas class="hero__canvas" aria-hidden="true"></canvas>
-      <div class="hero__fallback" data-hero-fallback><span class="hero__fbl" aria-hidden="true"></span>
-        <img class="hero__still" src="assets/img/gl/heading-fallback.webp" width="2000" height="1983" alt="A tradesperson in a high-visibility vest standing in an underground mine heading." fetchpriority="high" decoding="async">
+      <div class="hero__fallback" data-hero-fallback>
+        <img class="hero__still" src="assets/img/gl/hero-miner-fallback.webp" width="1779" height="1800" alt="A tradesperson in hi-vis, hard hat and gumboots in an underground mine heading, lit by a cap lamp." fetchpriority="high" decoding="async" style="object-position:48% 46%">
       </div>
     </div>
     <div class="hero__type">
       <p class="lbl hero__lbl"><span class="hero__lampdot" aria-hidden="true"></span>TRADE LABOUR · UNDERGROUND COAL · MUDGEE + CENTRAL COAST</p>
       <h1 class="hero__h1" id="hero-h"><span class="hero__h1a"><span class="hero__l1">Mining trade labour</span><span class="hero__l2">for underground coal.</span><span class="hero__glint" aria-hidden="true"><span class="hero__l1">Mining trade labour</span><span class="hero__l2">for underground coal.</span></span></span><span class="hero__h1b"><span>Good people.</span><span>Quality work.</span></span></h1>
+      <div class="hero__cta"><a class="btn mag" href="need-workers/"><span>Need workers?</span> <span class="arr" aria-hidden="true">→</span></a><a class="tape-btn mag" href="find-work/"><span>Looking for work?</span></a></div>
     </div>
-    <div class="hero__knock" aria-hidden="true"><span class="hero__knock-a">Knock-off.</span><span class="hl__b">Good people. Quality work.</span></div>
     <div class="hero__hud">
-      <span class="hud__clock"><b data-shift>PRE-START</b> <span data-clock>05:42</span></span>
       <span class="hud__gas" aria-hidden="true"><span>O<sub>2</sub> <b data-gas="o2">20.9</b></span><span>CH<sub>4</sub> <b data-gas="ch4">0.00</b></span><span>CO <b data-gas="co">0</b></span></span>
-      <span class="hud__cue"><i></i><span data-cue>Scroll to knock-off</span></span>
+      <span class="hud__cue"><i></i><span data-cue data-cue-pointer="Move your lamp" data-cue-touch="Drag to light it up" data-cue-done="Scroll">Move your lamp</span></span>
     </div>
   </div>
 </section>
 
 <section class="intro tex tex--coal" aria-label="Who LIQUIID is">
-  <div class="tape tape--intro" aria-hidden="true"><i></i><span class="tape__flash"></span></div>
   <p class="intro__txt" data-words><span class="w">LIQUIID</span> <span class="w">is</span> <span class="w">a</span> <span class="w">specialist</span> <span class="w">skilled</span> <span class="w">trades</span> <span class="w">labour</span> <span class="w">supplier</span> <span class="w">for</span> <span class="w hi">underground</span> <span class="w hi">coal.</span> <span class="w">We</span> <span class="w">supply</span> <span class="w">mechanical</span> <span class="w">and</span> <span class="w">electrical</span> <span class="w">tradespeople,</span> <span class="w">with</span> <span class="w">supervision</span> <span class="w">and</span> <span class="w">coordination</span> <span class="w">support</span> <span class="w">when</span> <span class="w">the</span> <span class="w">site</span> <span class="w">needs</span> <span class="w">it.</span> <span class="w">We</span> <span class="w">were</span> <span class="w">established</span> <span class="w">in</span> <span class="w hi">Mudgee,</span> <span class="w">we</span> <span class="w">have</span> <span class="w">strong</span> <span class="w">connections</span> <span class="w">through</span> <span class="w">the</span> <span class="w hi">Central</span> <span class="w">West</span> <span class="w">mining</span> <span class="w">industry,</span> <span class="w">and</span> <span class="w">our</span> <span class="w">office</span> <span class="w">is</span> <span class="w">now</span> <span class="w">on</span> <span class="w">the</span> <span class="w hi">Central</span> <span class="w hi">Coast.</span></p>
   <div class="intro__cta"><a class="btn mag" href="need-workers/"><span>Need workers?</span> <span class="arr" aria-hidden="true">→</span></a><a class="tape-btn mag" href="find-work/"><span>Looking for work?</span></a><a class="lnk mag" href="tel:+61432268041"><span>Call Seb on 0432 268 041</span></a></div>
 </section>
@@ -211,7 +209,7 @@
   <h2 class="hl " id="contact-h"><span class="hl__a" data-lines>Start with a conversation.</span><span class="hl__b">Looking for people or looking for work?</span></h2>
   <p class="contact__p">We would rather have a proper chat than make it complicated. Call Seb on <a href="tel:+61432268041">0432 268 041</a>, or get in touch on the contact page.</p>
   <a class="phone mag" href="tel:+61432268041" aria-label="Call Seb on 0432 268 041" data-cursor="CALL"><span class="phone__n">0432 268 041</span><span class="phone__tape" aria-hidden="true"></span></a>
-  <div class="contact__meta"><a href="mailto:labour@liquiid.com.au">labour@liquiid.com.au</a><span>Established in Mudgee. Office on the Central Coast.</span><span class="knock" aria-hidden="true">KNOCK-OFF <b data-time>--:--</b></span></div>
+  <div class="contact__meta"><a href="mailto:labour@liquiid.com.au">labour@liquiid.com.au</a><span>Established in Mudgee. Office on the Central Coast.</span></div>
   <div class="contact__cta"><a class="btn mag" href="contact/"><span>Get in touch</span> <span class="arr" aria-hidden="true">→</span></a><a class="lnk mag" href="need-workers/"><span>Need workers?</span></a></div>
 </section>
 </main>

@@ -252,8 +252,6 @@
     $$("[data-today]").forEach(function (el) { el.textContent = dfmt.format(new Date()).toUpperCase(); });
   } catch (e) {}
 
-  /* texture dust layers get one moving child each */
-  $$(".tex__dust").forEach(function (d) { if (!d.firstChild) d.appendChild(document.createElement("i")); });
 
   /* shift board: Seb's best call windows, Mudgee time (placeholder windows, need Seb's OK) */
   (function () {
@@ -558,7 +556,6 @@
     return [el];
   }
   $$(".hl").forEach(function (h) {
-    if (h.closest(".hero__knock")) return;
     var a = $(".hl__a", h), b = $(".hl__b", h);
     var tl = gsap.timeline({ scrollTrigger: { trigger: h, start: "top 88%", once: true } });
     if (a) tl.from(lines(a), { yPercent: 110, duration: 1.1, ease: "expo.out", stagger: 0.08 });
@@ -761,15 +758,21 @@
       return true; /* run on software GL too; hero-gl caps pixel ratio */
     } catch (err) { return false; }
   }
+  var torch = !!(hero && hero.hasAttribute("data-torch"));
   var wantLamp = false;
   function heroIntro() {
     wantLamp = true;
     if (heroGL && heroGL.lampOn) heroGL.lampOn();
     if (!hero) return;
+    if (torch) {
+      /* torch hero: only the kicker and the dark headline show; the rest lands on the reveal */
+      gsap.from([$(".hero__lbl", hero), $(".hero__h1a", hero), $(".hero__hud", hero)].filter(Boolean), { y: 24, opacity: 0, duration: 0.8, ease: "expo.out", stagger: 0.1, delay: 0.1 });
+      return;
+    }
     var bits = [$(".hero__lbl", hero), $(".hero__h1a", hero), $(".hero__h1b", hero), $(".hero__hud", hero)].filter(Boolean);
     gsap.from(bits, { y: 36, opacity: 0, duration: 0.7, ease: "expo.out", stagger: 0.08, delay: 0.05 });
   }
-  var glint = $(".hero__glint"), glintH = glint ? glint.parentNode : null, glintPin = $(".hero__pin"), lampState = false, lastG = "";
+  var glint = $(".hero__glint"), glintH = glint ? glint.parentNode : null, glintPin = $(".hero__stage"), lampState = false, lastG = "";
   function lampGlint(lx, ly, size, pw) {
     if (pw > 0.5 && !lampState && hero) { lampState = true; hero.classList.add("is-lamp-on"); }
     if (!glint || !glintPin) return;
@@ -782,53 +785,58 @@
     glint.style.setProperty("--gr", Math.round(Math.max(110, size * pr.height * 0.62)) + "px");
     glint.style.opacity = Math.min(1, pw).toFixed(2);
   }
+  var cue = hero ? $("[data-cue]", hero) : null;
+  if (cue) cue.textContent = fine ? cue.dataset.cuePointer : cue.dataset.cueTouch;
+  var revealed = false;
+  function heroReveal() {
+    if (revealed || !hero) return;
+    revealed = true;
+    hero.classList.add("is-revealed");
+    if (cue) cue.textContent = cue.dataset.cueDone;
+    if (reduce) return;
+    var b = $(".hero__h1b", hero), c = $(".hero__cta", hero);
+    gsap.fromTo([b, c].filter(Boolean), { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 1, ease: "expo.out", stagger: 0.14, delay: 0.35 });
+  }
   function bootHeroGL() {
     var slot = hero ? $("[data-hero-gl]", hero) : $("[data-hero-gl]");
     if (!slot) return;
     var wrap = slot.closest("[data-hero]") || hero;
-    import("./hero-gl.js").then(function (mod) {
-      heroGL = mod.mount(slot, {
+    var mod = torch ? import("./hero-torch.js") : import("./hero-gl.js");
+    mod.then(function (m) {
+      heroGL = m.mount(slot, {
+        host: wrap,
         autoLamp: false,
+        lampDelay: 500,
         onReady: function () {
           if (wrap) wrap.classList.add("is-gl");
-          if (wantLamp && heroGL && heroGL.lampOn) setTimeout(function () { heroGL.lampOn(); }, 60);
+          if (!torch && wantLamp && heroGL && heroGL.lampOn) setTimeout(function () { heroGL.lampOn(); }, 60);
         },
         onLamp: lampGlint,
-        onError: function () { if (wrap) wrap.classList.add("is-fallback"); }
+        onReveal: heroReveal,
+        onError: function () { if (wrap) wrap.classList.add("is-fallback"); heroReveal(); }
       });
     }).catch(function () {
       if (wrap) wrap.classList.add("is-fallback");
+      heroReveal();
     });
   }
   function afterPaint(fn) {
     requestAnimationFrame(function () {
       requestAnimationFrame(function () {
-        if ("requestIdleCallback" in window) requestIdleCallback(fn, { timeout: 1400 });
-        else setTimeout(fn, 280);
+        if ("requestIdleCallback" in window) requestIdleCallback(fn, { timeout: 900 });
+        else setTimeout(fn, 200);
       });
     });
   }
-  if (hero && hero.hasAttribute("data-hero-journey")) {
-    var type = $(".hero__type", hero), night = $(".hero__night", hero), knock = $(".hero__knock", hero);
-    var clock = $("[data-clock]", hero), shift = $("[data-shift]", hero);
-    var htl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: hero, start: "top top", end: "bottom bottom", scrub: 0.55 } });
-    htl.to(type, { yPercent: -12, opacity: 0, duration: 0.22 }, 0.08)
-      .fromTo(knock, { opacity: 0, y: 70 }, { opacity: 1, y: 0, duration: 0.18 }, 0.72);
-    if (night) htl.to(night, { opacity: 1, duration: 0.35 }, 0.4);
-    var start = 5 * 60 + 42, end = 17 * 60 + 52;
-    htl.eventCallback("onUpdate", function () {
-      var p = htl.progress(), m = Math.round(start + (end - start) * p);
-      if (clock) clock.textContent = String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
-      var lbl = p < 0.28 ? "PRE-START" : p < 0.55 ? "DAY SHIFT" : p < 0.8 ? "DUSK" : "KNOCK-OFF";
-      if (shift && shift.textContent !== lbl) shift.textContent = lbl;
-      var cue = $("[data-cue]", hero);
-      if (cue) cue.textContent = p < 0.8 ? "Scroll to knock-off" : "Knock-off";
-      if (heroGL && heroGL.setProgress) heroGL.setProgress(p);
-    });
+  if (torch && !reduce) {
+    /* the hero drifts away as you scroll on: nothing is pinned, no dead scroll */
+    gsap.to($(".hero__gl", hero), { yPercent: 14, ease: "none", scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true } });
+    gsap.to($(".hero__type", hero), { yPercent: -10, ease: "none", scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true } });
   }
+  if (torch) setTimeout(heroReveal, 11000); /* safety: never leave the headline in the dark */
   if ($("[data-hero-gl]")) {
     if (canWebGL()) afterPaint(bootHeroGL);
-    else if (hero) hero.classList.add("is-fallback");
+    else { if (hero) hero.classList.add("is-fallback"); heroReveal(); }
   }
 
   /* Pointer tilt on photos (desktop) */
@@ -895,11 +903,6 @@
   });
 
   /* ===== v10 motion ===== */
-  /* layered coal dust parallax on textured sections */
-  $$(".tex__dust>i").forEach(function (i) {
-    var deep = i.parentNode.classList.contains("tex__dust--b");
-    gsap.fromTo(i, { yPercent: deep ? -14 : -6 }, { yPercent: deep ? 14 : 6, ease: "none", scrollTrigger: { trigger: i.parentNode.parentNode, start: "top bottom", end: "bottom top", scrub: true } });
-  });
 
   /* roof bolt pattern: mesh draws in, bolts get torqued, principles land */
   $$("[data-bolts]").forEach(function (sec) {

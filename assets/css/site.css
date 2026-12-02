@@ -66,9 +66,11 @@ figcaption{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-tran
 .mag{will-change:transform}
 
 /* ---------- chrome: grain, cursor, wipe, preloader ---------- */
-:root{--lq-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-/* Revolve-matched grit: same 220px feTurbulence tile, opacity .07, no blend. Static (Revolve jitters the tile; we keep it still so it never reads as snow). */
-.grain-overlay{position:fixed;inset:0;z-index:90;pointer-events:none;background-image:var(--lq-grain);background-size:220px 220px;opacity:.07;animation:none}
+/* Grain: copied exactly from revolvesourcing.com (.grain, v2.0.16.3). Same 220px feTurbulence tile, baseFrequency .85, 3 octaves,
+   opacity .07, inset -50%, and the same 1.2s steps(6) jitter. It is the only texture on the site. */
+.grain-overlay{position:fixed;inset:-50%;z-index:90;pointer-events:none;opacity:.07;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grain 1.2s steps(6) infinite}
 @keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
 .cursor{position:fixed;left:0;top:0;z-index:350;pointer-events:none;display:none}
 .has-cursor .cursor{display:block}
@@ -138,14 +140,13 @@ html.is-menu,html.is-menu body{overflow:hidden}
 .menu-btn[aria-expanded="true"] span:nth-child(3){transform:translateY(-4px) rotate(-45deg)}
 .call-pill{display:none}
 
-/* ---------- HOME HERO (v9: full-bleed WebGL decline) ---------- */
-.hero{position:relative;height:320vh;background:#070a08}
-.hero__pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+/* ---------- HOME HERO (v11: torch reveal, one screen, nothing pinned) ---------- */
+.hero{position:relative;height:100vh;height:100svh;min-height:560px;background:#050706;overflow:hidden}
+.hero__stage{position:relative;height:100%;overflow:hidden}
 .hero__gl{position:absolute;inset:0;z-index:1}
 .hero__canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .hero__fallback{position:absolute;inset:0}
 .hero__fallback img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
-.hero__night{opacity:0}
 .hero.is-gl .hero__fallback{opacity:0;pointer-events:none}
 .hero.is-fallback .hero__canvas{display:none}
 .hero__type{position:absolute;left:0;right:0;top:0;padding:clamp(110px,16vh,180px) var(--m) 0;z-index:3;pointer-events:none;max-width:min(620px,48vw)}
@@ -157,10 +158,7 @@ html.is-menu,html.is-menu body{overflow:hidden}
 .hero__h1b{display:block;margin-top:.5em;font-family:var(--mono);font-weight:500;letter-spacing:-.02em;line-height:1.25;font-size:clamp(15px,1.35vw,24px);color:var(--hv)}
 .hero__h1b span{display:block;white-space:nowrap}
 .hero__still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 58%}
-.hero__knock{position:absolute;left:var(--m);bottom:clamp(90px,14vh,150px);z-index:3;opacity:0;font-weight:800;letter-spacing:-.05em;line-height:.9;font-size:clamp(48px,8vw,150px);color:var(--dust);pointer-events:none;text-shadow:0 8px 40px rgba(0,0,0,.55)}
-.hero__knock .hl__b{font-size:.3em;color:var(--hv)}
 .hero__hud{position:absolute;left:var(--m);right:var(--m);bottom:clamp(16px,2.6vh,28px);z-index:4;display:flex;justify-content:space-between;align-items:center;gap:16px;font:500 11px/1.3 var(--mono);letter-spacing:.16em;text-transform:uppercase}
-.hud__clock b{color:var(--hv);font-weight:600;margin-right:8px;white-space:nowrap}
 .hud__note{opacity:.75}
 .hud__cue{display:inline-flex;align-items:center;gap:10px}
 .hud__cue i{display:block;width:1px;height:30px;background:currentColor;transform-origin:top;animation:cue 2.2s var(--ease) infinite}
@@ -515,7 +513,6 @@ html.is-menu,html.is-menu body{overflow:hidden}
   .menu-btn{display:block}
   .call-pill{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;background:var(--hv);color:var(--ink);font-weight:650;text-decoration:none;font-size:14px;margin-left:auto;position:relative;z-index:230;touch-action:manipulation}
   .hdr__logo{position:relative;z-index:230}
-  .hero{height:260vh}
   .hero__h1a{font-size:clamp(32px,10.4vw,52px)}
   .hero__l1,.hero__l2{white-space:nowrap}
   .hero__type{max-width:100%;padding-right:24px}
@@ -568,7 +565,6 @@ html.is-menu,html.is-menu body{overflow:hidden}
   .hl{letter-spacing:-.045em}
   .hero__type{padding-top:96px}
   .hero__h1a{font-size:clamp(30px,9.6vw,46px)}
-  .hero__knock{font-size:clamp(44px,14vw,70px)}
   .intro__txt{font-size:clamp(22px,6.6vw,32px);max-width:28ch}
   .flap .c{font-size:15px}
   .board .flap{gap:2px}
@@ -583,7 +579,7 @@ html.is-menu,html.is-menu body{overflow:hidden}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
-.rm .hero,.no-js .hero{height:auto}.rm .hero__pin,.no-js .hero__pin{position:relative;height:100svh}
+.rm .hero,.no-js .hero{height:100svh}
 .rm .hero__canvas,.no-js .hero__canvas{display:none}
 .rm .hero__fallback,.no-js .hero__fallback{opacity:1}
 .rm .rail__pin{height:auto;padding:110px 0;display:block}.rm .rail__track{flex-wrap:wrap;align-items:flex-start}.rm .rail__card--low{margin-top:0}.rm .rail__progress,.rm .rail__hint{display:none}
@@ -629,8 +625,10 @@ html,body{overflow-x:clip}
 [hidden]{display:none!important}
 /* One quiet film grain. Do not tile raw noise onto copy panels. */
 body::after{content:none}
-.grain-overlay{opacity:.07;animation:none}
-.rm .grain-overlay{opacity:.07;animation:none}
+@media (prefers-reduced-motion:reduce){.grain-overlay{animation:none}}
+.rm .grain-overlay{animation:none}
+/* sandpaper grit: matches Revolve's second texture layer (UiCore body::before noise tile, .55, 257px, fixed, top of stack). Original tile, same stats. */
+body::before{content:"";display:block;background-image:url(../img/grit.webp);opacity:.55;background-repeat:repeat;background-size:257px auto;position:fixed;inset:0;pointer-events:none;z-index:99999998}
 
 /* ---------- inner photographic heroes ---------- */
 .ihero{position:relative;min-height:100vh;min-height:100svh;background:var(--ink);color:var(--dust);overflow:hidden}
@@ -783,9 +781,7 @@ body::after{content:none}
 
 /* ---------- section textures (Revolve-style depth, LIQUIID materials) ---------- */
 .tex{position:relative;isolation:isolate}
-.tex::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:var(--lq-grain);background-size:220px 220px;opacity:.08}
-.tex--strata::before,.tex--coal::before{opacity:.08}
-.tex--paper::before{opacity:.07}
+.tex::before{content:none}
 .tex__dust,.tex__dust>i{display:none!important}
 
 /* ---------- home hero v10: lamp on ---------- */
@@ -800,14 +796,11 @@ body::after{content:none}
 @keyframes lampflick{0%{filter:brightness(.16)}12%{filter:brightness(.85)}18%{filter:brightness(.2)}30%{filter:brightness(1)}36%{filter:brightness(.4)}46%{filter:brightness(1)}100%{filter:none}}
 .hero__lampdot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#3a3f33;flex:none;transition:background .3s,box-shadow .3s}
 .hero.is-lamp-on .hero__lampdot,.hero.is-fallback .hero__lampdot,.rm .hero__lampdot{background:var(--hv);box-shadow:0 0 12px var(--hv),0 0 3px #fff}
-.hero__fbl{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(circle at 66% 54%,transparent 0 16%,rgba(7,10,8,.45) 38%,rgba(7,10,8,.88) 72%)}
 .hud__gas{display:inline-flex;gap:clamp(10px,1.4vw,22px);font-variant-numeric:tabular-nums}
 .hud__gas>span{display:inline-flex;align-items:baseline;gap:6px;color:var(--ref)}
 .hud__gas sub{font-size:.75em;vertical-align:baseline;position:relative;top:.2em}
 .hud__gas b{color:var(--hv);font-weight:600;text-shadow:0 0 10px rgba(255,209,0,.5);min-width:2.6em;display:inline-block}
 @media (max-width:860px){
-  .hero__fbl{background:radial-gradient(circle at 58% 66%,transparent 0 18%,rgba(7,10,8,.45) 40%,rgba(7,10,8,.88) 76%)}
-  .hud__cue{display:none}
   .hud__gas{gap:12px}
 }
 
@@ -896,7 +889,7 @@ body::after{content:none}
 .clip__clamp{position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:clamp(150px,32%,230px);height:56px;border-radius:12px 12px 8px 8px;background:linear-gradient(180deg,#E3E6DF 0%,#B4B9B0 45%,#7F857C 100%);box-shadow:0 10px 18px rgba(0,0,0,.45),inset 0 1px 0 #fff,inset 0 -2px 0 rgba(0,0,0,.25);z-index:3}
 .clip__clamp::before{content:"";position:absolute;top:10px;left:50%;width:46px;height:14px;margin-left:-23px;border-radius:7px;background:#0D1411;box-shadow:inset 0 2px 3px rgba(0,0,0,.7)}
 .clip__clamp i{position:absolute;left:14px;right:14px;bottom:9px;height:7px;border-radius:2px;background:repeating-linear-gradient(-45deg,var(--hv) 0 8px,#0A0F0C 8px 16px)}
-.clip__paper{position:relative;color:var(--ink);background:linear-gradient(rgba(246,241,229,.86),rgba(246,241,229,.86)),url(../img/coal-specks.png) 0 0/512px 512px,#F6F1E5;padding:clamp(26px,3vw,44px) clamp(18px,3vw,44px) clamp(22px,3vw,38px);box-shadow:0 2px 0 #E4DBC6,0 4px 0 #D6CCB4,0 6px 0 #C9BEA4,0 14px 26px rgba(0,0,0,.3)}
+.clip__paper{position:relative;color:var(--ink);background:linear-gradient(rgba(246,241,229,.86),rgba(246,241,229,.86)),#F6F1E5;padding:clamp(26px,3vw,44px) clamp(18px,3vw,44px) clamp(22px,3vw,38px);box-shadow:0 2px 0 #E4DBC6,0 4px 0 #D6CCB4,0 6px 0 #C9BEA4,0 14px 26px rgba(0,0,0,.3)}
 .sheet__head{display:grid;grid-template-columns:auto 1fr auto;gap:14px 16px;align-items:center;border:2px solid var(--ink);padding:12px 14px;margin-bottom:24px}
 .sheet__logo{width:62px;height:auto}
 .sheet__kind{font:700 12px/1.25 var(--mono);letter-spacing:.14em}
@@ -1109,7 +1102,6 @@ html.is-menu .lamp-chat,.pre:not(.is-skip)~.lamp-chat{display:none}
   .hero__hud{right:calc(var(--m) + 62px)}
   .bolts::after{background:linear-gradient(180deg,rgba(12,19,16,.85) 0,rgba(12,19,16,.55) 40%,rgba(12,19,16,.3) 100%)}
 }
-.hud__clock{white-space:nowrap}
 .hero__hud{right:calc(var(--m) + 70px)}
 
 /* =====================================================================
@@ -1227,3 +1219,30 @@ body[data-shift-board="off"] .pit__intro .hl__b{max-width:18em;white-space:norma
   .dispatch__ways{grid-template-columns:1fr 1fr;max-width:860px}
   .dispatch__way{flex-direction:row;align-items:flex-start;gap:18px}
 }
+
+/* ---------- home hero v11: torch reveal ---------- */
+.hero--torch .hero__type{pointer-events:none}
+.hero__cta{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin-top:clamp(24px,3.6vh,40px);pointer-events:auto}
+.hero--torch .hero__type::before{height:100%;width:min(70vw,860px);background:linear-gradient(90deg,rgba(5,7,6,.7) 0 30%,rgba(5,7,6,.28) 64%,transparent 100%)}
+/* dark state: headline sits unlit, the beam glints across it; the rest waits for the reveal */
+.hero--torch.is-gl .hero__type{filter:none;animation:none}
+.js:not(.rm) .hero--torch:not(.is-fallback) .hero__h1a{color:rgba(237,230,214,.08);text-shadow:none;transition:color 1.4s var(--ease) .15s,text-shadow 1.4s var(--ease)}
+.js:not(.rm) .hero--torch.is-revealed .hero__h1a{color:var(--dust);text-shadow:0 6px 40px rgba(0,0,0,.55)}
+.js:not(.rm) .hero--torch:not(.is-revealed):not(.is-fallback) .hero__h1b,
+.js:not(.rm) .hero--torch:not(.is-revealed):not(.is-fallback) .hero__cta{opacity:0}
+.js:not(.rm) .hero--torch:not(.is-gl):not(.is-fallback) .hero__still{filter:brightness(.14)}
+.hero--torch.is-revealed .hero__glint{opacity:.35!important;transition:opacity 1.6s}
+.hero--torch .hero__hud{color:var(--ref)}
+.hero--torch .hud__cue{opacity:.8}
+@media (max-width:860px){
+  .hero--torch .hero__type{padding-top:92px}
+  .hero--torch .hero__type::before{width:100%;height:60%;background:linear-gradient(180deg,rgba(5,7,6,.78) 0 52%,rgba(5,7,6,.3) 80%,transparent)}
+  .hero__cta{gap:10px;margin-top:22px}
+  .hero__cta .btn{min-height:48px;padding:0 18px;font-size:15px}
+  .hero__cta .tape-btn{min-height:48px;padding:0 16px;font-size:15px}
+}
+@media (max-width:480px){
+  .hero--torch .hud__gas{display:none}
+  .hero--torch .hero__hud{justify-content:flex-start}
+}
+.rm .hero--torch .hud__cue,.no-js .hero--torch .hud__cue{display:none}
